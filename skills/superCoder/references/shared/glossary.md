@@ -219,7 +219,7 @@ ANALYZING -> BLOCKED_HUMAN_CONFIRMATION -> HUMAN_INPUT_RECEIVED -> ANALYZING -> 
 | 分析结论映射 | 实施计划中的映射表，说明阶段或 MR 来自哪些分析结论 |
 | 来源链路 | 执行契约中的来源说明，记录 analysis、Plan、执行原因和继承开放问题 |
 | 任务执行链路 | analysis → plan → 执行契约（Plan-as-MR 或 MR 文件）→ current-task → operations/execution → validation → acceptance |
-| 执行契约 | 独立 MR，或符合单 BUG MR 例外并标记 `execution_contract: true` 的 Plan |
+| 执行契约 | 独立 MR，或符合单 BUG MR 例外并由 gates 绑定 `execution_contract: true` 的 Plan |
 | 状态一致性检查 | current-task、progress 与 gates 的阶段、epoch 和活动 MR 一致性 |
 | Markdown 状态源 | 各流程产物按职责记录事实；gates 是 Gate/Checkpoint 唯一状态源 |
 | 操作账本 | `records/<mr-id>-operations.md`，按 Step 合并连续成功动作，单独保留失败、重试和回退 |

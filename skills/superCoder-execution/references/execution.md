@@ -6,6 +6,10 @@
 
 ## 启动与恢复
 
+既有方案调整或工作树切换时按 `../../superCoder/references/shared/design-history.md` 核受影响条款、实际版本与授权。冲突未解时不实施该部分，不覆盖旧版。
+
+先按 advancement-mode 的“长任务如何收敛”核目标、非目标、验收和剩余差距。每次变更能说明对应哪条验收。已撤回方案不因审查建议复活。review_group 的中间单元验证后按 state-automation 从 VERIFYING 进入下一单元，不走下文独立验收、送审和 CP5。
+
 先读取 `../../superCoder/references/shared/advancement-mode.md`，恢复推进模式、授权目标、确认边界、计划确认来源和下一单元启动确认。模式缺失按 STAGED_CHECK 处理，冲突先修复；`continuous_project` 不构成自动启动授权。
 
 STANDARD / CONTROLLED 有界读取恢复状态、current-task、progress、gates、analysis/plan 和活动执行契约。活动契约通常是当前 MR；SINGLE_MR_PLAN 时是 Plan。不得从聊天记忆恢复。
@@ -40,7 +44,7 @@ BUG / 回归 / hotfix / 事故还须按根因协议核当前 `bug_target` 和 `f
 
 送审与修复回审读取 `../../superCoder/references/shared/delivery-evidence.md`，核实际路径和 mandatory 场景，记录修复影响与证据失效范围。Task 闭合同时按 `../../superCoder/references/shared/recovery-layout.md` 核操作/执行索引和恢复引用；当前摘要覆盖更新，不追加历史流水。
 
-- 完整单元实现并验证通过后，执行者按 `skills/superCoder-review/references/vibe-coding-review.md` 组织一次隔离审查。最后单元与整体合并送审。失败先修复验证，不以派审代替调试。
+- 仅在独立交付或组末验证通过后，执行者按 `skills/superCoder-review/references/vibe-coding-review.md` 合并送审。同一组不按文件、Task、MR、复查或恢复重派。
 - 在 `records/<mr-id>-operations.md` 按同一 step_id 合并连续成功动作，保留 operation ID、变更文件、结果和证据引用。失败、重试、回退、授权变化分开保留。纯读取、重复检查、更新索引及记账本身不派生 operation。启用 Knowledge Trace 时保留原始事件与 parent/retry，不转抄事件正文。
 - 执行总结写入 `records/<mr-id>-execution-record.md`，包含实际 diff、计划映射、范围检查、注释审计、偏差引用、验证引用和剩余风险。
 - 验证命令、真实结果、覆盖范围、未执行原因和日志位置写入 `validation/<task-or-mr-id>-validation.md`。代码变化后旧验证失效。

@@ -336,7 +336,8 @@
 | 是否允许进入下一 MR | 是 / 否 |
 | 下一 MR |  |
 | 下一 MR 启动方式 | 自动进入启动门禁 / 等待人工审核 / 阻塞待修复 / 无下一 MR |
-| 下一单元启动依据 | STAGED_CHECK：当前 revision 的人工确认；GOAL_RESULT：目标授权、方案/依赖/review/验证通过、当前单元已验收、下一单元 CP4 PASS、状态一致 |
+| 组内推进（仅 review_group） | VERIFYING、当前验证、下一契约与依赖，不作独立验收，不填审查 PASS |
+| 独立验收后下一单元启动依据 | STAGED_CHECK：当前 revision 的人工确认；GOAL_RESULT：目标授权、方案/依赖/review/验证通过、当前单元已验收、下一单元 CP4 PASS、状态一致 |
 | 备注 |  |
 ```
 ## Knowledge Trace Gate

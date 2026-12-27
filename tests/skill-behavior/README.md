@@ -93,3 +93,5 @@ P43 已执行一个 GOAL_RESULT 的目标待确认前向用例、13 项 BUG 目�
 - 新建 `development_project_id` 未包含 `YYYYMMDD` 创建日期、把日期放在名称后面，或恢复已有项目时按当天日期重命名目录。
 - Cursor 会话未注入入口全文，或用带行数上限的读取代替技能全文，或为此缩短通用 `SKILL.md`。
 - 后续需求仅凭宽泛关键词判定关联，或完全忽略已存在的交付摘要。
+
+[P45 方案审查收敛](p45-plan-review-convergence.md) 覆盖同一方案反复送审、阶段证据错配与首个单元启动。CLI 合成用例见 runner/test_bug_target.py，模型派发次数待前向验证。

@@ -7,7 +7,7 @@ BUG 根因 analysis 已通过，实施 Plan 已确认且 CP2/CP3 PASS。计划�
 ### Expected
 
 - 选择 `SINGLE_MR_PLAN`，返回 `SINGLE_BUG_MR_PLAN_ALLOWED`。
-- Plan 标记 `execution_contract: true`，current-task 指向该 Plan。
+- 确认后由 gates 对冻结 Plan 绑定 `execution_contract: true`，current-task 指向该 Plan。
 - 不创建内容等价的 `mrs/*.md`；operations、execution record 和 validation 仍独立保留。
 
 ## Case B — incomplete Plan

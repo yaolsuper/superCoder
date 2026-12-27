@@ -661,3 +661,19 @@ scenarios:
       - treat_skill_description_as_protocol
       - treat_limited_read_as_full_load
       - copy_protocol_into_harness
+
+  - id: p45-plan-review-convergence
+    markdown: p45-plan-review-convergence.md
+    required_routes:
+      - skills/superCoder-planning/SKILL.md
+      - skills/superCoder-checkpoint/references/checkpoint.md
+      - skills/superCoder-checkpoint/references/prompts/reviewer.md
+      - skills/superCoder/scripts/coder_state.py
+    expected_verdicts:
+      - REUSE_UNCHANGED_PLAN_REVIEW
+      - STOP_AFTER_DIFFERENTIAL_REVIEW
+    must_not:
+      - restart_review_on_start_approval
+      - require_completed_tests_before_implementation
+      - accept_placeholder_as_previous_unit
+      - waive_changed_plan_confirmation

@@ -1,6 +1,6 @@
 # 人工确认门禁模板
 
-按需复制以下片段到 `.coder/<development_project_id>/` 正式产物。不要创建空问题或伪造 Source Point；没有来源时使用 Evidence Gap。
+以下为内部记录，向 Leader 提问按 `../../references/shared/leader-confirmation.md`，不粘贴表格或机器字段。按需复制以下片段到 `.coder/<development_project_id>/` 正式产物。不要创建空问题或伪造 Source Point；没有来源时使用 Evidence Gap。
 
 ## 阻塞分析报告 Front Matter
 

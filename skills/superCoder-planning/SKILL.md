@@ -24,8 +24,13 @@ description: superCoder 专用，由主入口路由或点名时用于实施分�
 - 需要正式产物复核或 CP0-CP3 时读取 `../superCoder-checkpoint/references/checkpoint.md`
 - 生成任务/MR 和融合 Gate 时读取 `../superCoder/assets/templates/task-and-mr.md`、`../superCoder/assets/templates/gates.md`
 - 需要术语或 `development_project_id` 规则时读取 `../superCoder/references/shared/glossary.md`
+- 提方案前按 `../superCoder/references/shared/design-history.md` 核既有方案和历史失败。沿用即声明，替代先提醒，保留旧版。
 - 新需求需要发现或判断历史关联需求时读取 `../superCoder-requirement-traceability/references/requirement-traceability.md`
 - 仅当任务是 BUG / defect / regression / incident / hotfix / P0-P2 时读取 `../superCoder-bug-root-cause/references/bug-root-cause.md`
+
+## 方案审查边界
+
+先按 advancement-mode 固定原目标、非目标与可验证的完成条件。普通方案检查不派审，不按技术步骤拆出独立审批。确需派审或恢复前先读 `../superCoder-checkpoint/references/checkpoint.md` 的“方案审查何时结束”。同目标单元跨 CP2/3/4 共用初审和一次差异回审。只收到确认或启动指令时核绑定，不重开方案审查。方案列出可判定测试方法，实施阶段再交实测。冻结方案不写动态状态。
 
 ## 启动门禁
 

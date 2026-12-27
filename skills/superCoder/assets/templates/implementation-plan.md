@@ -13,18 +13,21 @@ input_refs: [<source-id#requirement-id>]
 advancement_mode: STAGED_CHECK | GOAL_RESULT
 confirmation_unit: mr | task
 authorization_ref: <actual-user-authorization>
-plan_confirmation: DRAFT_PENDING_CONFIRMATION | CONFIRMED | AUTO_CHECKED
-plan_approval_source: none | human | automatic_checks
+approval_ref: gates.md  # 按 plan_id、revision、digest 查询，动态结论不写回
 artifact_strategy: SINGLE_MR_FILE | MULTI_MR | SINGLE_MR_PLAN
 ```
 
-计划确认使用 advancement-mode 的实际授权与检查结果。SINGLE_MR_PLAN 仅按 artifact-model 的单 BUG 例外，在获准后补齐同文件 MR 执行层；计划草案不得提前激活执行契约。
+计划确认使用 advancement-mode 的实际授权与检查结果。SINGLE_MR_PLAN 仅按 artifact-model 的单 BUG 例外，送确认前写齐候选设计与测试条件，获准后在状态块激活内联契约，不改冻结正文；计划草案不得提前激活执行契约。
 
 ## 目标、非目标与验收
 
 引用需求/分析结论，明确最终可观察结果、范围边界与验收方法。
 
 BUG 修复引用 `analysis/<bug-id>-target-r<N>.md` 的 ID/revision/digest 和目标项；每个修复单元关联目标项与根因结论。启动前人工目标确认的 Decision 另行引用，GOAL_RESULT 自动计划检查不能代替它。
+
+## 既有方案与变化（有相关历史时）
+
+一句话引用现行版本、规则、保护目的及适用范围。说明本次沿用或改变哪一条。实质调整写明原因、取舍、保留项、决定引用、生效及回退条件。拟议方案与实际落地分开；按 `../../references/shared/design-history.md` 在实施前提醒。
 
 ## 当前结构与目标架构
 
@@ -62,7 +65,7 @@ BUG 修复引用 `analysis/<bug-id>-target-r<N>.md` 的 ID/revision/digest 和�
 
 ## 检查与确认
 
-引用 `gates.md` 中本 Plan revision 的 CP2 结果，以及按 advancement-mode 获得的确认来源。向 Leader 展示整体变化、方案取舍、MR 顺序/风险和本次启动单元；GOAL_RESULT 记录自动检查证据，不伪造人工确认。
+由 `gates.md` 关联本 Plan revision 的 CP2 结果，以及按 advancement-mode 获得的确认来源。按 `../../references/shared/leader-confirmation.md` 只说明本次决定、业务影响与必要取舍，执行顺序留在计划中；GOAL_RESULT 记录自动检查证据，不伪造人工确认。
 
 ## 修订影响（实际修订时）
 

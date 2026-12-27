@@ -18,7 +18,7 @@ architecture_refs: []                 # 当前 MR 消费的 Plan#ARCH-###
 contract_refs: []                     # 当前公共契约的 ID、权威位置和 revision/digest
 ```
 
-`SINGLE_MR_PLAN` 仅用于 analysis 和 Plan 已通过的单 BUG MR；Plan 标记 `execution_contract: true` 并补齐 MR 合约字段，不创建等价 MR。其他单 MR 使用 `SINGLE_MR_FILE`，多个交付单元使用 `MULTI_MR`。
+`SINGLE_MR_PLAN` 仅用于 analysis 和 Plan 已通过的单 BUG MR；Plan 预先写齐候选字段，获准后在 gates 状态标记 `execution_contract: true`，不创建等价 MR。其他单 MR 使用 `SINGLE_MR_FILE`，多个交付单元使用 `MULTI_MR`。
 
 目标最终交付另按 `skills/superCoder-review/references/vibe-coding-review.md` 记录 delivery_review 和正式报告引用；机器字段见 state-automation，报告正文用 delivery-review.md。当前单元 review 不能自动替代需求整体累计变更审查。
 

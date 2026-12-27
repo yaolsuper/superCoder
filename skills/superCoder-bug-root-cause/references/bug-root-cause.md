@@ -2,13 +2,15 @@
 
 BUG、缺陷、回归、事故、hotfix 和 P0-P2 不得使用 LIGHT，默认使用 CONTROLLED 并保留完整根因、Plan、执行契约、执行和验证链路。
 
+复现判断按 `../../superCoder/references/shared/design-history.md` 区分同一提示、关闭路径和已证实根因。先核旧方案是否承诺修复此问题，未覆盖的历史失败不称为修复回退。
+
 ## 修复启动顺序
 
 产品代码修改前按这个顺序完成。两种推进模式和紧急程度都不豁免，不能跳步：
 
 1. 溯源：在独立于目标快照的 `analysis/<id>.md` 写根因矩阵，包含现象、复现、`file:line`、结论、范围和非目标。
 2. 方案：`plans/<id>.md` 引用根因结论和当前目标项，写明文件范围、步骤、回归验证和停止条件。
-3. 确认：展示根因结论和当前方案版本，取得对该方案 ID/revision/digest 的显式人工确认。可与目标确认或当前单元启动合并为一次展示、一次回答，但分别绑定，不能互相代替。
+3. 确认：按 `../../superCoder/references/shared/leader-confirmation.md` 合并同一单元已就绪的待决事项。展示业务影响和建议，内部绑定方案 ID/revision/digest。
 4. 编码：确认后才进入 `RUNNING` 并修改产品代码。
 
 `GOAL_RESULT` 的 `AUTO_CHECKED` 只适用于非 BUG 任务。BUG 修复方案必须是 `plan_confirmation: CONFIRMED`、`plan_approval_source: human`，并绑定 `fix_plan`。同一已确认方案版本内的等价实现和范围内返工不重复确认。方案范围、步骤或停止条件实质变化后旧确认失效，返回 `PLAN_CONFIRMATION_STALE`，重新确认后才能继续改代码。根因位置变化但方案正文未变时，不重复确认方案。缺少独立根因文件返回 `ROOT_CAUSE_REQUIRED`。
@@ -19,9 +21,9 @@ BUG、缺陷、回归、事故、hotfix 和 P0-P2 不得使用 LIGHT，默认使
 
 使用 `../../superCoder/assets/templates/bug-target.md` 在 `analysis/<bug-id>-target-r<N>.md` 保存唯一的目标快照：稳定 BUG/目标 ID 和 revision、原始输入/复现前提、有来源的正确业务结果、必须保持条件、入口绑定、修复范围/非目标，以及目标项 → 原请求/场景 → 业务断言的验收映射。analysis 根因矩阵、Plan、MR 和测试只引用此目标版本及条目，不各自重定义预期。
 
-**首次修改产品代码前必须人工确认当前目标版本，并且必须已经确认当前修复方案版本。STAGED_CHECK 与 GOAL_RESULT 都适用。** 先做只读调查和必要的非产品隔离复现，完成可核对的目标快照和根因矩阵后展示摘要、范围、关键验收、目标 ID/revision、入口绑定，以及修复方案的根因引用、文件范围和回归步骤。目标确认可与修复方案或当前单元启动合并为一次回答，但方案必须单独绑定当前 plan 版本。不能用一次泛化“修复这个 BUG”、全自动模式、`AUTO_CHECKED`、沉默或“你决定”替代对已展示目标或方案的确认。若已有真实、显式批准同一目标版本和同一方案版本的记录，核对后复用，不反复询问。
+**首次修改产品代码前必须人工确认当前目标版本，并且必须已经确认当前修复方案版本。STAGED_CHECK 与 GOAL_RESULT 都适用。** 先做只读调查和必要的非产品隔离复现，完成目标快照和根因矩阵后，简述现象、建议、影响范围和验收。目标与方案版本、入口映射、根因引用、文件和回归步骤留在内部。已批准部分不再询问。不能用一次泛化“修复这个 BUG”、全自动模式、`AUTO_CHECKED`、沉默或“你决定”替代对已展示目标或方案的确认。若已有真实、显式批准同一目标版本和同一方案版本的记录，核对后复用，不反复询问。
 
-确认当轮必须同时列出：本次修复的入口、校验方式、明确不改的入口。用户先追问机制或实现层次时，随后的「确认」只绑定该轮重新列出的清单。上一轮出现过、本轮没有再次列出的排除项，不算已确认。
+首次或变更修复范围时，用业务名称说明要改和明确不改的入口、如何验收。只问启动时不再复述已确认范围。追问机制时先回答，不附带催批。重新请求范围确认时只绑定本次展示的清单，不继承遗漏的排除项。
 
 在 `decisions/<decision-id>.md` 原样保留明确人工回答及来源、回答者、时间、展示引用和绑定的目标 ID/revision/digest；机器状态记录 `task_kind: BUG | REGRESSION | HOTFIX | INCIDENT` 和 `bug_target`，结构见 state-automation.md。按风险紧急程度不免除此确认，P0-P2 使用相应 BUG/事故分类而非省略 task_kind。
 
@@ -70,7 +72,7 @@ analysis/<id>.md（根因矩阵） -> plans/<id>.md（修复映射） -> 执行�
 
 ## Pre-Edit Guard 扩展
 
-- analysis、plan 和活动执行契约真实存在且 revision 链一致；`SINGLE_MR_PLAN` 时 Plan 标记 `execution_contract: true`；
+- analysis、plan 和活动执行契约真实存在且 revision 链一致；`SINGLE_MR_PLAN` 时 按 artifact-model 核 gates 对冻结 Plan 的 `execution_contract: true` 绑定或兼容旧版已激活 Plan；
 - 当前修复单元引用根因结论 ID；根因文件独立于目标快照和 Plan，缺文件返回 ROOT_CAUSE_REQUIRED；
 - 本次修改的入口都在当轮已确认清单内；准备改已确认不改的入口时停止，返回范围修订，不得编码；
 - 当前目标的人工 Decision 真实可追溯，ID/revision/摘要一致；候选行为、Plan、当前 Task 和验证仍服务于该目标；缺确认返回 BUG_TARGET_CONFIRMATION_REQUIRED，绑定过期返回 BUG_TARGET_STALE；

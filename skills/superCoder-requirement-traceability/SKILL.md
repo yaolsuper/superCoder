@@ -23,7 +23,7 @@ description: superCoder 专用，由主入口路由或点名时用于需求关�
 ## 职责
 
 - STANDARD / CONTROLLED 于需求整体完成前生成最终落地摘要；LIGHT 在 light-task.md 中记录最终业务结果。Knowledge Trace 仅控制知识卡与关联图，历史关联按任务需要有界检索。
-- 从最终验收事实中提炼符合 Why / Who / What 的业务需求内容。
+- 从最终验收事实中提炼 Why / Who / What，注明影响用户的未解决失败和验证局限。历史复现按 `../superCoder/references/shared/design-history.md` 查原始验证，不只看摘要。
 - 维护可检索的 `relation_keys` 和历史需求关系。
 - 在开发分析，或显式指定由 superCoder 执行的新需求分析中，有界发现候选历史需求并输出证据化关系判断。
 

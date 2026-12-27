@@ -61,6 +61,54 @@ class BugTargetTests(unittest.TestCase):
                                               "confirmed_at": "2026-10-16T16:05:00+08:00"}}
         return state
 
+    def test_inactive_inline_contract_cannot_edit(self):
+        state = self.confirm(self.state(stage="RUNNING"))
+        state["execution_contract"] = False
+        self.init(state)
+        code, body = self.cli("check", "--action", "edit", "--path", "app.py")
+        self.assertNotEqual(0, code)
+        self.assertEqual("INLINE_MR_CONTRACT_INVALID", body["issues"][0]["code"])
+
+    def initial_unit(self):
+        state = self.confirm(self.state())
+        state.update(mr_id="ANALYSIS-ONLY", execution_mode="single_mr", execution_contract=True)
+        state["checkpoints"].pop("CP5")
+        state["first_unit_approval"] = {
+            **state["fix_plan"]["confirmation"], "unit_id": "MR-A", "contract_revision": 1,
+            "answer_ref": "fixture:explicit-start",
+        }
+        self.init(state)
+        return state
+
+    def test_initial_bug_unit_does_not_require_prior_delivery(self):
+        state = self.initial_unit()
+        candidate = {**state, "mr_id": "MR-A", "stage": "RUNNING", "stage_epoch": 2}
+        code, body = self.cli("transition", "--expected-epoch", "1", "--input", self.input(candidate))
+        self.assertEqual(0, code, body)
+        self.assertEqual("CONSUMED", body["data"]["state"]["first_unit_approval"]["state"])
+        self.assertEqual(0, self.cli("check", "--action", "edit", "--path", "app.py")[0])
+
+    def test_initial_activation_requires_frozen_approval_scope_and_guards(self):
+        state = self.initial_unit()
+        def attempt(**changes):
+            candidate = {**state, "mr_id": "MR-A", "stage": "RUNNING", "stage_epoch": 2, **changes}
+            code, body = self.cli("transition", "--expected-epoch", "1", "--input", self.input(candidate))
+            self.assertNotEqual(0, code)
+            return body["issues"][0]["code"]
+        self.assertEqual("STATE_TRANSITION_INVALID", attempt(mr_id="ANALYSIS-ONLY"))
+        self.assertEqual("STATE_TRANSITION_INVALID", attempt(allowed_paths=["*"]))
+        self.assertEqual("WAITING_HUMAN_START", attempt(mr_id="MR-B"))
+        for key in ("plan_digest", "contract_revision", "answer_ref"):
+            altered = copy.deepcopy(state)
+            del altered["first_unit_approval"][key]
+            self.replace_state(altered)
+            self.assertEqual("WAITING_HUMAN_START", attempt())
+        state["checkpoints"]["CP4"] = "FAIL"
+        self.replace_state(state)
+        self.assertEqual("CHECKPOINT_FAIL", attempt())
+        (self.project / "plans/a.md").write_text("Changed scope")
+        self.assertEqual("PLAN_CONFIRMATION_STALE", attempt())
+
     def bind_target(self, state):
         self.bind(state)
         for key in ("review", "validation", "delivery_review"):

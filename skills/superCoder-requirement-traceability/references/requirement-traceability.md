@@ -18,7 +18,7 @@ STANDARD / CONTROLLED 摘要使用 `../../superCoder/assets/templates/requiremen
 - `Who`：用户、角色、上下游系统及其场景和影响；
 - `What`：已落地能力、核心业务规则、需求边界和最终业务结果。
 
-允许附加“关联需求线索”和“未纳入与后续”，但仍使用需求语言。禁止写入文件路径、类/方法、代码符号、diff、commit、MR 步骤、测试命令、Checkpoint、执行记录和产物索引。`How` 始终留在 plan、MR、execution、validation 中。
+影响用户结果的已知失败或未验证路径须在“未纳入与后续”用业务语言说明。属于当前必需验收时仍阻断，不可移出范围。可附加“关联需求线索”，但仍使用需求语言。禁止写入文件路径、类/方法、代码符号、diff、commit、MR 步骤、测试命令、Checkpoint、执行记录和产物索引。`How` 始终留在 plan、MR、execution、validation 中。
 
 需求整体完成时摘要缺失返回 `DELIVERY_SUMMARY_MISSING`；摘要与实际 diff、验证或账本矛盾返回 `DELIVERY_SUMMARY_DRIFT`。
 
@@ -41,7 +41,7 @@ STANDARD / CONTROLLED 摘要使用 `../../superCoder/assets/templates/requiremen
 
 1. 先有界列出 `.coder/*/requirement-delivery-summary.md` 路径。
 2. 根据当前需求的业务领域、能力、角色、业务对象、场景和关键词筛选候选。
-3. 只读取候选摘要，不默认全文加载全部历史摘要。
+3. 先读候选摘要。涉及既有方案或历史故障时按 `../../superCoder/references/shared/design-history.md` 查相关决定、未结任务和验证失败，不能只检索已交付摘要。
 4. 用业务目标、能力、规则、对象或场景事实确认关系；必要时再回溯技术产物，但不把技术细节写进需求摘要。
 5. 把确认关系写入当前 analysis/plan；当前需求完成后回写其摘要。
 

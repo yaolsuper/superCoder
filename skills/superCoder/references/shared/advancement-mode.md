@@ -2,6 +2,8 @@
 
 本文件是推进模式、阶段授权和下一单元启动确认的单一事实来源。推进模式与 `LIGHT / STANDARD / CONTROLLED` 风险模式、`execution_mode: single_mr | continuous_project` 执行范围分别选择；连续项目范围本身不授权自动启动。
 
+给 Leader 发确认前只按 `leader-confirmation.md` 组织消息。以下字段供内部核验，同一单元的明确批准可一次回答、分别绑定。
+
 ## 选择与恢复
 
 `advancement_mode` 只有两个值：
@@ -11,7 +13,7 @@
 | `STAGED_CHECK` | 阶段开发检查模式 | 完整任务或 MR 验收后，展示结果并等待人工确认启动下一单元 |
 | `GOAL_RESULT` | 目标结果模式 | 在用户已授权目标内，自动完成分析、方案检查、依赖对齐、实现、代码 review、验证和下一单元启动，直到目标验收完成 |
 
-选择优先级：当前用户明确选择 → 当前账本已记录的模式 → `.coder-config.yaml` 的 `execution_policy.advancement_mode` → 默认 `STAGED_CHECK`。用户说“全自动完成这个目标”可明确选择 `GOAL_RESULT`；“每个 MR/任务完成后让我确认”选择 `STAGED_CHECK`。新任务展示所选模式、来源和确认边界即可，不为已确定的模式重复询问。
+选择优先级：当前用户明确选择 → 当前账本已记录的模式 → `.coder-config.yaml` 的 `execution_policy.advancement_mode` → 默认 `STAGED_CHECK`。用户说“全自动完成这个目标”可明确选择 `GOAL_RESULT`；“每个 MR/任务完成后让我确认”选择 `STAGED_CHECK`。内部记录模式与来源，只有影响授权时才用业务语言说明边界。
 
 配置只决定推进策略，不扩大任务授权。仅要求分析、计划或 review 时，即使配置为 GOAL_RESULT，也只自动完成所请求的范围，不启动产品代码修改。授权目标、非目标和授权消息引用写入 `authorization_ref` 对应的任务/计划契约。
 
@@ -19,12 +21,19 @@
 
 `confirmation_unit` 同样按当前用户选择 → 账本 → `execution_policy.confirmation_unit` → 默认 `mr` 解析：有 MR 时以整个 MR 为单元，无 MR 时以完整独立任务为单元。用户明确要求逐任务确认时设为 `task`，在计划中标明完整任务 ID 与完成判据；不要将每个命令、编辑动作或普通 MR 内部 T### 步骤自动变成人工确认点。
 
+## 长任务如何收敛
+
+- 在原 Plan 里用一句话写明用户要的结果，列明不做什么和可验证的验收项。以用户最新明确决定为准，记录来源。每项工作必须能指向某个验收项或本次变更引入的真实回归。按独立交付边界划分单元，能在同一单元完成的步骤用 Task。
+- 恢复、压缩上下文、切换单元和处理审查意见时，先看原目标、最新决定、已通过证据和剩余缺口。只推进下一项必要工作。旧建议、假设、已撤回方案、旁支优化不加入计划。范围外风险一句告知，涉及当前安全或正确性则停止相关动作，不擅自扩大授权。
+- 同一故障重复出现，先比较失败原因和新证据。无新证据不重试；连续两次修复仍未减少同一缺口，停止该分支，说明已验证事实、剩余风险和解除条件。独立可做项继续。禁止用重命名、拆新 MR、换 Reviewer 或会话重置进度。原验收与必要检查已满足立即交付，不再寻找新任务。
+- CP 是判断点，不逐项派发。普通功能方案由执行者核对，不自动发起独立方案审查。显式请求、项目强制、BUG 和高风险方案保留独立审查。任何正式代码交付均保留最终独立审查。过程进展只报完成了什么、还差什么，只有需要人决定时才问。
+
 ## 阶段开发检查模式
 
 - 计划默认保持 `DRAFT_PENDING_CONFIRMATION`，人工确认计划后才可生成/激活执行契约。初始指令已明确授权执行当前完整单元，且范围与计划一致时，可引用该指令作为当前单元确认，不重复索要同一授权。
 - 当前单元内自动完成实施、检查、review、必要修复与重新验证，不在每个工具调用或普通内部步骤后停顿。
-- 当前单元通过适用的验收 Gate 后，保留其 ACCEPTED 状态，展示交付结果、验证/review 结论、遗留项及下一单元的 ID、范围、依赖与风险。
-- 有下一单元时记录 `execution_wait_state: WAITING_HUMAN_START`、`manual_confirmation_required: true`、`manual_confirmation_reason: staged_boundary`、`can_start_next: false`、`auto_start_next_allowed: false`，等待明确回答“开始 MR-Y”或“确认启动任务 X”等。所有单元已完成时直接做目标最终验收，不请求不存在的下一单元确认。
+- 当前单元通过适用的验收 Gate 后，保留其 ACCEPTED 状态，对外一句说明已交付结果和下一步，补充影响决策的风险。单元 ID、依赖和检查明细留在内部。
+- 有下一单元时记录 `execution_wait_state: WAITING_HUMAN_START`、`manual_confirmation_required: true`、`manual_confirmation_reason: staged_boundary`、`can_start_next: false`、`auto_start_next_allowed: false`，只问是否开始已明确的下一项，接受能唯一对应本次启动问题的明确同意。所有单元已完成时直接做目标最终验收，不请求不存在的下一单元确认。
 - 启动确认必须绑定具体单元和执行契约 revision，写入 `next_unit_approval`；只授权这个单元，不授权后续整条链。沉默或含糊“继续”不能消费该确认点。收到确认后重新检查依赖、状态、契约与 CP4，通过时将 `can_start_next: true`、`auto_start_next_allowed: false`，清除等待态并在启动转换时消费确认；下一边界重新等待。
 - 下一单元的当前 revision 已有有效人工启动确认时，不重复询问；已消费、指向其他单元或已失效 revision 的确认不得复用。
 
@@ -34,16 +43,17 @@
 
 - 用户授权目标实施后，Analysis Gate 与方案 CP2 检查通过时，可记录 `plan_approval_source: automatic_checks`、`plan_confirmation: AUTO_CHECKED` 和证据 gate_id，自动生成执行契约；契约生成后再通过来源/依赖 CP3 和启动 CP4 才可执行。不得伪造人工确认，也不得在契约尚未生成时要求完整来源链 CP3 已通过。BUG、回归、hotfix 和事故不适用本条：修复方案必须显式人工确认后才能改产品代码。
 - 每个单元启动前对齐目标/非目标、Plan revision、输入输出、上游交付物与验证、路径、设计和 Task 依赖。依赖状态、revision 或输出失效时先重新检查，不能只看 DONE 标签。
-- 完整单元通过验证后由执行者统一送审，实际派发及复用规则见 `skills/superCoder-review/references/vibe-coding-review.md`。
+- 同一目标下可连续验证的常规功能，优先在同一单元分 Task。确需多 MR 时，在启动前按 `state-automation.md` 绑定 review_group。中间单元仅验证并核依赖，最后统一送审。只有已绑定组可走这条例外。未分组按独立单元验收。
+- 不合并人工分段、已要求独立审查、权限、安全、数据迁移、BUG、独立上线或回退边界。风险升级、出现阻断或范围改变时停止自动推进，先处置影响，不得为绕过已失败审查临时组队。
 - review 不与实现混为同一个结论；Reviewer 先输出 findings，执行者修复范围内问题，再复核受影响内容。修复后重跑受影响验证，旧 review/validation 不得覆盖新 diff。
-- 当前单元验收通过、账本一致、无未解决 Blocker、下一单元依赖满足且 CP4 通过时，记录 `manual_confirmation_required: false`、`execution_wait_state: NONE`、`can_start_next: true`、`auto_start_next_allowed: true`，自动进入下一单元。范围内、证据充分的等价实现与修复不重复询问。
+- 独立单元验收通过、账本一致、无未解决 Blocker、下一单元依赖满足且 CP4 通过时，记录 `manual_confirmation_required: false`、`execution_wait_state: NONE`、`can_start_next: true`、`auto_start_next_allowed: true`，自动进入下一单元。范围内、证据充分的等价实现与修复不重复询问。
 - 自动推进到授权目标的全部交付单元完成，完成需求摘要与适用的 Ledger Audit/CP5 后再声明目标完成；单 MR 执行范围不得自动扩大成整个项目。
 
 ## 两种模式共用的质量与停止规则
 
-两种模式都保留证据扫描、方案检查、依赖对齐、路径/pre-edit guard、实际 diff review、新鲜验证、账本一致性和适用的 CP 放行。机器检查通过不能代替必须的人工启动确认，人工确认也不能代替质量检查。
+组内推进只允许继续当前目标，不代表单元验收、提交或发布。两种模式都保留证据扫描、方案检查、依赖对齐、路径/pre-edit guard、实际 diff review、新鲜验证、账本一致性和适用的 CP 放行。机器检查通过不能代替必须的人工启动确认，人工确认也不能代替质量检查。
 
-BUG / 回归 / hotfix / 事故在首次产品修复前还必须取得已展示目标 ID/revision/摘要的人工确认，以及当前修复方案 ID/revision/digest 的显式人工确认；GOAL_RESULT 自动推进和 `AUTO_CHECKED` 均不免除此要求。确认绑定业务目标、当前方案版本和当轮列出的入口/非目标，不绑定每个实现步骤；同一目标且同一方案版本有效时，内部修复不重复询问。已确认不改的入口被新证据击中时，按范围修订重新确认。目标或方案变化、偏离及例行待确认状态按 `skills/superCoder-bug-root-cause/references/bug-root-cause.md` 处理；可合并为一次展示和一次回答，但不能相互默认替代。
+BUG / 回归 / hotfix / 事故在首次产品修复前还必须取得已展示业务目标与当前修复方案的显式人工确认，内部绑定各自 ID/revision/digest；GOAL_RESULT 自动推进和 `AUTO_CHECKED` 均不免除此要求。确认绑定业务目标、当前方案版本和当轮列出的入口/非目标，不绑定每个实现步骤；同一目标且同一方案版本有效时，内部修复不重复询问。已确认不改的入口被新证据击中时，按范围修订重新确认。目标或方案变化、偏离及例行待确认状态按 `skills/superCoder-bug-root-cause/references/bug-root-cause.md` 处理；可合并为一次展示和一次回答，但不能相互默认替代。
 
 两种模式的最后单元一次送审核当前单元和需求累计范围，分别绑定证据，不为最终验收再次派发。不授权越界修复、合并或部署。
 

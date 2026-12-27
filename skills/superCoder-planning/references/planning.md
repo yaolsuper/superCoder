@@ -42,7 +42,7 @@ MR 内使用 Tasks 承载实施程序。MR 是最小交付单元，Task 是 MR �
 
 代码注释计划必须按文件或符号列出新增、保留、更新或删除的注释点及理由。涉及业务规则、边界、不变量、兼容方案、并发事务、安全性能、协议映射或复杂算法时，不得泛写“补充必要注释”。纯配置、数据或完全自解释的机械改动可写 N/A，但必须给出理由。
 
-独立 MR 只承载自身范围，不复制全局 analysis/plan 正文。单 BUG MR 若 Plan 已完整包含 MR 合约字段，则标记 `artifact_strategy: SINGLE_MR_PLAN`、`execution_contract: true` 和稳定 `mr_id`，current-task 指向该 Plan。不能以“只有一个 MR”为由省略缺失的范围、Task、验证、验收或提交边界。
+独立 MR 只承载自身范围，不复制全局 analysis/plan 正文。单 BUG MR 若 Plan 已完整包含 MR 合约字段，则用 `artifact_strategy: SINGLE_MR_PLAN` 和稳定 `mr_id`，获准后按 artifact-model 在 gates 状态记录 `execution_contract: true`，current-task 指向该 Plan。不能以“只有一个 MR”为由省略缺失的范围、Task、验证、验收或提交边界。
 
 ## Checkpoint
 

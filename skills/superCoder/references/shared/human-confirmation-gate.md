@@ -70,7 +70,7 @@ BUG 修复前的例行人工目标确认由 `skills/superCoder-bug-root-cause/re
 
 ## 阻塞问题契约
 
-每个 `BLOCKING` 问题必须包含：
+面向 Leader 按 `leader-confirmation.md` 仅给待决选项、建议和影响。每个 `BLOCKING` 问题的内部记录必须包含：
 
 - 稳定 `Q-*` ID、类别、状态和它询问的是当前行为还是目标行为；
 - 证据状态、Scan Activity ID、Source Point 或 Evidence Gap；
@@ -93,7 +93,7 @@ BUG 修复前的例行人工目标确认由 `skills/superCoder-bug-root-cause/re
 
 收到回答后按固定顺序处理：
 
-1. 校验 Question ID、回答格式和人工来源。
+1. 内部匹配 Question ID，校验回答和人工来源。可唯一对应选项的自然语言答复无需复述 ID。
 2. 持久化答案、回答者、时间和消息引用；在 `.coder/<development_project_id>/decisions/<decision-id>.md` 创建稳定 `D-*` Decision，关联 Question、Scan Activity、Source Point/Evidence Gap。
 3. 状态先进入 `HUMAN_INPUT_RECEIVED`，再返回 `ANALYZING`；禁止直接进入 `PLANNING` 或 `EXECUTING`。
 4. 重新计算范围、假设、风险、验收和受影响产物，必要时补充扫描。

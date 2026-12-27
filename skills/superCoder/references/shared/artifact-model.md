@@ -58,7 +58,9 @@ Plan 保留受影响系统的整体架构、模块职责、变更关系、数据
 2. 实施 Plan 已通过 CP2/CP3，只有一个不可再拆的交付单元和一个提交边界；
 3. 不需要独立 MR 审批、跨团队交接、不同 owner、独立发布/回退或并行执行；
 4. Plan 已包含稳定 `mr_id`、根因/计划来源、允许/禁止路径、关键代码实现设计、MR Task/依赖、代码注释计划、验证、验收、停止/回退条件和提交范围；
-5. Plan 明确标记 `artifact_strategy: SINGLE_MR_PLAN`、`execution_contract: true`，current-task 将该 Plan 作为活动执行契约。
+5. Plan 标记 `artifact_strategy: SINGLE_MR_PLAN`。获准后由 gates 机器状态记录 `execution_contract: true`、当前 fix_plan 绑定、source_chain.mr = source_chain.plan，current-task 指向该 Plan。旧版已确认且带 true 的完整 Plan 仍兼容。
+
+送确认前写齐候选设计和执行细节，不提前激活。冻结后只在 Decision、gates 和状态投影记录授权与激活。旧稿的待确认或 false 只表示制稿时点，必须核对同一版本、摘要、人工 Decision 和当前激活状态；缺绑定或存在实质冲突仍阻断。变更方案正文须重新绑定确认，不通过忽略摘要规避。
 
 任一条件不满足时使用 `SINGLE_MR_FILE`；两个及以上交付单元使用 `MULTI_MR`。执行中出现范围、owner、审批、发布或回退边界分裂时，先停止编码，把 Plan 执行契约物化为独立 MR 并重新通过 CP3/CP4。禁止同时维护内容等价的 Plan 与 MR。
 

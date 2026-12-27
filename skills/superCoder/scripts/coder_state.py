@@ -233,8 +233,12 @@ def guard_delivery_review(repo, project, state):
             raise StateError("DELIVERY_REVIEW_OPEN", key)
     paths = record.get("scope_paths")
     current = delivery_code_digest(repo, project, paths)
-    if not set(state["code_paths"]).issubset(paths):
-        raise StateError("DELIVERY_REVIEW_REQUIRED", "review scope omits current unit paths")
+    required = set(state["code_paths"])
+    if state.get("review_group"):
+        for unit in state["review_group"]["units"]:
+            required.update(unit["code_paths"])
+    if not required.issubset(paths):
+        raise StateError("DELIVERY_REVIEW_REQUIRED", "review scope omits required paths")
     path = record.get("path")
     if not isinstance(path, str) or not path:
         raise StateError("DELIVERY_REVIEW_REQUIRED", "report path is required")
@@ -345,12 +349,101 @@ def guard_bug_evidence(record, target_digest):
         raise StateError("BUG_TARGET_STALE", "review/validation must cover the currently confirmed BUG target")
 
 
+def activate_first_bug_unit(project, state, candidate):
+    """Resolve a legacy planning placeholder without accepting a fictitious prior MR."""
+    if (state["stage"] != "READY" or candidate["stage"] != "RUNNING"
+        or not is_bug(state) or state["risk_mode"] != "CONTROLLED"
+        or state.get("artifact_strategy") != "SINGLE_MR_PLAN" or state["execution_mode"] != "single_mr"
+        or state.get("execution_contract") is not True or state.get("next_unit")
+        or state["execution_wait_state"] != "NONE"):
+        raise StateError("STATE_TRANSITION_INVALID", "prepare the confirmed single BUG unit in READY first")
+    guard_bug_target(project, state)
+    plan_digest = guard_bug_repair_plan(project, state)
+    approval = state.get("first_unit_approval")
+    explicit_confirmation(approval, "WAITING_HUMAN_START", "explicit initial unit start required")
+    if (approval.get("unit_id") != candidate["mr_id"] or approval.get("plan_digest") != plan_digest
+        or type(approval.get("contract_revision")) is not int
+        or approval["contract_revision"] != state["fix_plan"]["revision"]):
+        raise StateError("WAITING_HUMAN_START", "start approval must bind this unit and plan")
+    expected = {**state, "stage": "RUNNING", "stage_epoch": candidate["stage_epoch"], "mr_id": candidate["mr_id"]}
+    if json.dumps(candidate, sort_keys=True) != json.dumps(expected, sort_keys=True):
+        raise StateError("STATE_TRANSITION_INVALID", "activation cannot change the approved snapshot")
+    candidate["first_unit_approval"] = {**approval, "state": "CONSUMED"}
+
+
+def review_group_position(project, state):
+    """A group defers dispatch, never validation, dependency checks or acceptance."""
+    group = state.get("review_group")
+    if group is None:
+        return None
+    if (not isinstance(group, dict) or state.get("task_kind") != "FEATURE" or is_bug(state)
+        or state["risk_mode"] == "LIGHT" or state["execution_mode"] != "continuous_project"
+        or state["advancement_mode"] != "GOAL_RESULT" or state.get("artifact_strategy") != "MULTI_MR"
+        or group.get("risk") != "routine" or state["execution_wait_state"] != "NONE"):
+        raise StateError("GROUP_NOT_ALLOWED", "only routine continuous goal features may share review")
+    units = group.get("units")
+    if not isinstance(units, list) or len(units) < 2:
+        raise StateError("GROUP_SCOPE_INVALID", "ordered units required")
+    ids = []
+    for unit in units:
+        if not isinstance(unit, dict) or not isinstance(unit.get("contract_path"), str) or not unit["contract_path"]:
+            raise StateError("GROUP_SCOPE_INVALID", "invalid unit")
+        uid, paths = unit.get("id"), unit.get("code_paths")
+        if (not isinstance(uid, str) or not uid.strip() or uid in ids or uid == "ANALYSIS-ONLY"
+            or not isinstance(paths, list) or not paths or not all(isinstance(x, str) and x for x in paths)):
+            raise StateError("GROUP_SCOPE_INVALID", "unique unit and explicit files required")
+        ids.append(uid)
+    chain = state.get("source_chain") or {}
+    if not isinstance(chain, dict):
+        raise StateError("GROUP_SCOPE_INVALID", "source chain required")
+    plan = project_doc(project, chain.get("plan"), "plans", "GROUP_SCOPE_INVALID")
+    if group.get("plan_digest") != evidence_digest(plan) or state["mr_id"] not in ids:
+        raise StateError("GOAL_DRIFT", "plan or authorized unit changed")
+    pos = ids.index(state["mr_id"])
+    unit = units[pos]
+    if (unit.get("contract_path") != chain.get("mr") or set(unit["code_paths"]) != set(state["code_paths"])
+        or state.get("next_unit", None) and pos == len(ids) - 1):
+        raise StateError("GOAL_DRIFT", "unit scope differs from the goal")
+    return pos
+
+
+def guard_group_transition(project, state, candidate):
+    group = state.get("review_group")
+    if group is None and candidate.get("review_group") is None:
+        return
+    if group is None:
+        if (state["advancement_mode"] != "GOAL_RESULT" or state["execution_mode"] != "continuous_project"
+            or state["authorization_ref"] != candidate["authorization_ref"]
+            or any(state.get(k) for k in ("review", "delivery_review", "open_findings"))
+            or state["stage"] not in ("PLANNING", "MR_SPLIT", "READY") or state["mr_id"] != candidate["mr_id"]
+            or candidate["stage"] != "READY" or review_group_position(project, candidate) != 0):
+            raise StateError("GROUP_NOT_ALLOWED", "bind the group at its first unit before implementation")
+        return
+    # Even a stale plan must allow the executor to record a stop.
+    if candidate["stage"] in ("BLOCKED", "BLOCKED_HUMAN_CONFIRMATION") and candidate["mr_id"] == state["mr_id"]:
+        if (candidate.get("review_group") == group and candidate["authorization_ref"] == state["authorization_ref"]
+            and candidate.get("source_chain") == state.get("source_chain")):
+            return
+    if (candidate.get("review_group") != group or candidate["authorization_ref"] != state["authorization_ref"]
+        or not isinstance(candidate.get("source_chain"), dict)
+        or candidate["source_chain"].get("plan") != state["source_chain"]["plan"]):
+        raise StateError("GOAL_DRIFT", "keep the authorized goal and ordered scope frozen")
+    review_group_position(project, candidate)
+    if state["mr_id"] != candidate["mr_id"]:
+        if candidate["stage"] != "RUNNING" or candidate.get("validation") or candidate.get("review") or candidate.get("delivery_review"):
+            raise StateError("STATE_TRANSITION_INVALID", "start the next unit without carrying over evidence")
+
+
 def guard(repo, project, state, action, paths=()):
     validate_shape(state)
     if state["development_project_id"] != project.name:
         raise StateError("STATUS_CONSISTENCY_FAIL", "project ID does not match selected directory")
     if action == "read":
         return ["READ_CONTEXT"]
+    if state.get("review_group") and state.get("open_findings") and action != "edit":
+        raise StateError("GROUP_REVIEW_PENDING", "unresolved required findings")
+    if state["mr_id"] == "ANALYSIS-ONLY":
+        raise StateError("STATE_TRANSITION_INVALID", "planning placeholder is not an executable unit")
     target_digest = guard_bug_target(project, state)
     if (state.get("analysis_gate") != "PASSED" or state.get("analysis_state") in ("BLOCKED_HUMAN_CONFIRMATION", "HUMAN_INPUT_RECEIVED")
         or any(type(state.get(k)) is not int or state[k] != 0 for k in ("blocking_question_count", "unresolved_semantic_decision_count", "unsupported_negative_constraint_count"))):
@@ -363,8 +456,9 @@ def guard(repo, project, state, action, paths=()):
         for role in ("analysis", "plan", "mr"):
             if not chain.get(role) or not scoped(project, chain[role]).is_file():
                 raise StateError("SOURCE_CHAIN_FAIL", role)
-        if state.get("artifact_strategy") == "SINGLE_MR_PLAN" and chain["mr"] != chain["plan"]:
-            raise StateError("INLINE_MR_CONTRACT_INVALID", "inline contract must resolve to the Plan")
+        if (state.get("artifact_strategy") == "SINGLE_MR_PLAN"
+            and (chain["mr"] != chain["plan"] or state.get("execution_contract", True) is not True)):
+            raise StateError("INLINE_MR_CONTRACT_INVALID", "inline contract must be active and resolve to the Plan")
         if state.get("plan_confirmation") not in ("CONFIRMED", "AUTO_CHECKED"):
             raise StateError("PLAN_CONFIRMATION_REQUIRED", "plan is not confirmed")
         guard_bug_repair_plan(project, state)
@@ -373,6 +467,9 @@ def guard(repo, project, state, action, paths=()):
         for cp in ("CP2", "CP3", "CP4"):
             if state.get("checkpoints", {}).get(cp) != "PASS":
                 raise StateError("CHECKPOINT_FAIL", cp)
+    position = review_group_position(project, state)
+    units = state["review_group"]["units"] if position is not None else []
+    intermediate = position is not None and position < len(units) - 1
     if action == "edit":
         if state["stage"] != "RUNNING" or state["execution_wait_state"] != "NONE":
             raise StateError("EXECUTION_NOT_RUNNING", "current unit is not allowed to edit")
@@ -384,13 +481,32 @@ def guard(repo, project, state, action, paths=()):
                 raise StateError("PATH_GUARD_FAIL", "edited path must also be declared in code_paths")
         return ["MODIFY_PRODUCT_CODE"]
     current = code_digest(repo, project, state)
-    evidence(project, state.get("review"), "PASS", current)
-    guard_review_isolation(state.get("review"))
-    guard_bug_evidence(state["review"], target_digest)
+    if intermediate:
+        if action != "start-next" or state["stage"] != "VERIFYING":
+            raise StateError("GROUP_REVIEW_PENDING", "intermediate work is not accepted separately")
+        if any(state.get(k) for k in ("review", "delivery_review")):
+            raise StateError("GROUP_REVIEW_PENDING", "do not defer an active or failed review")
+        nxt = state.get("next_unit") or {}
+        following = units[position + 1]
+        if not isinstance(nxt, dict) or nxt.get("unit_id") != following["id"] or nxt.get("contract_path") != following.get("contract_path"):
+            raise StateError("GOAL_DRIFT", "next unit is not the planned successor")
+    else:
+        evidence(project, state.get("review"), "PASS", current)
+        guard_review_isolation(state.get("review"))
+        guard_bug_evidence(state["review"], target_digest)
     evidence(project, state.get("validation"), "PASSED", current)
     guard_bug_evidence(state["validation"], target_digest)
     if not state["validation"].get("command"):
         raise StateError("COMPLETION_EVIDENCE_FAIL", "real validation command is required")
+    if intermediate:
+        return guard_next_unit(project, state)
+    if position is not None:
+        if action == "start-next" or (action == "complete" and not state["goal_complete"]):
+            raise StateError("GROUP_REVIEW_PENDING", "close the entire goal at the final unit")
+        # A final validation of just the last unit cannot cover earlier work.
+        paths = sorted({path for unit in units for path in unit["code_paths"]})
+        if state["validation"].get("goal_code_digest") != delivery_code_digest(repo, project, paths):
+            raise StateError("VERIFICATION_STALE", "validate all grouped files at their current versions")
     inspecting = action in ("unit-evidence", "goal-evidence")
     if not inspecting and state["risk_mode"] != "LIGHT" and state.get("checkpoints", {}).get("CP5") != "PASS":
         raise StateError("CHECKPOINT_FAIL", "CP5")
@@ -406,6 +522,10 @@ def guard(repo, project, state, action, paths=()):
         return ["READ_CONTEXT"] if inspecting else ["ACCEPT_CURRENT_UNIT"]
     if action != "start-next" or state["stage"] != "ACCEPTED":
         raise StateError("STATE_TRANSITION_INVALID", "next unit requires current acceptance")
+    return guard_next_unit(project, state)
+
+
+def guard_next_unit(project, state):
     if state["execution_mode"] != "continuous_project":
         raise StateError("NEXT_UNIT_OUT_OF_SCOPE", "single_mr scope does not authorize another unit")
     nxt = state.get("next_unit")
@@ -527,6 +647,8 @@ def execute(args):
         with lock(project):
             if scoped(project, ".state-transaction.json").exists() or any(scoped(project, name).exists() for name in (*FILES, "light-task.md")):
                 raise StateError("STATE_ALREADY_EXISTS", "init never replaces existing ledgers")
+            if state.get("review_group") is not None and review_group_position(project, state) != 0:
+                raise StateError("GROUP_SCOPE_INVALID", "start at the first unit")
             if state["stage"] in ("RUNNING", "VERIFYING", "ACCEPTED"):
                 guard_bug_target(project, state)
                 guard_bug_repair_plan(project, state)
@@ -540,6 +662,9 @@ def execute(args):
     state, texts = load(project)
     if args.command == "snapshot":
         result = {"code_digest": code_digest(repo, project, state), "evidence_digests": {name: evidence_digest(scoped(project, name)) for name in args.evidence}}
+        if state.get("review_group"):
+            paths = sorted({p for unit in state["review_group"]["units"] for p in unit["code_paths"]})
+            result["goal_code_digest"] = delivery_code_digest(repo, project, paths)
         if args.delivery_path:
             result["delivery_code_digest"] = delivery_code_digest(repo, project, args.delivery_path)
         return result
@@ -555,7 +680,12 @@ def execute(args):
             raise StateError("MODE_UPGRADE_REQUIRED", "explicit artifact migration is required")
         if is_bug(state) and not is_bug(candidate):
             raise StateError("BUG_TARGET_CONFIRMATION_REQUIRED", "cannot remove BUG classification to bypass target approval")
-        if candidate["mr_id"] != state["mr_id"]:
+        guard_group_transition(project, state, candidate)
+        if candidate["mr_id"] == "ANALYSIS-ONLY" and state["mr_id"] != "ANALYSIS-ONLY":
+            raise StateError("STATE_TRANSITION_INVALID", "cannot revert to a planning placeholder")
+        if state["mr_id"] == "ANALYSIS-ONLY" and candidate["mr_id"] != state["mr_id"]:
+            activate_first_bug_unit(project, state, candidate)
+        elif candidate["mr_id"] != state["mr_id"]:
             guard(repo, project, state, "start-next")
             if candidate["mr_id"] != state["next_unit"]["unit_id"]:
                 raise StateError("STATE_TRANSITION_INVALID", "candidate is not the approved next unit")

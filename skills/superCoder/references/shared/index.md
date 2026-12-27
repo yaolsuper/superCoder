@@ -57,6 +57,8 @@
 
 - Skill Pack 薄入口与组合路由：`skills/superCoder/SKILL.md` 与 `skills/superCoder-*/SKILL.md`
 - 多协议统一决策契约：`decision-contract.md`
+- 既有方案、历史失败与变更提醒：`design-history.md`
+- Leader 简短确认与去重规则：`leader-confirmation.md`
 - 开发推进模式、阶段授权与完整单元启动确认：`advancement-mode.md`
 - 机器状态块、验证绑定和可恢复转换：`state-automation.md`
 - 分析阶段证据优先人工确认：`human-confirmation-gate.md`、`../../config/human-confirmation-gate.yaml`

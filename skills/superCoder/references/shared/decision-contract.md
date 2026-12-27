@@ -35,7 +35,7 @@ allowed_actions: []
 | 输入 | 默认决策影响 |
 |---|---|
 | Checkpoint Blocker、Ledger Audit 非 PASS、Review 阻断项 | `FAIL` |
-| 不影响目标、依赖、验收、路径守卫或代码行为的未关闭问题 | 最多 `CONDITIONAL_PASS` |
+| 不影响当前动作的可选建议，或已有明确承接任务的后续验证 | 当前动作可 PASS，保留观察项与后续验收要求 |
 | 所有必需检查通过且风险已关闭或被明确接受 | `PASS` |
 
 Review 的 `HIGH / MEDIUM / LOW` 是问题严重度，不直接等于决策。是否阻断必须结合影响范围、验证证据和当前请求的放行目标判断。

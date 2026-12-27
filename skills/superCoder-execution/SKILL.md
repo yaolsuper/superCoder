@@ -26,6 +26,10 @@ description: superCoder 专用，由主入口路由或点名时用于已授权�
 - STANDARD / CONTROLLED 生成任务/MR 和融合 Gate 时读取 `../superCoder/assets/templates/task-and-mr.md`、`../superCoder/assets/templates/gates.md`；不为 LIGHT 默认加载大模板
 - STANDARD / CONTROLLED 需求整体完成时读取需求追踪协议；LIGHT 将最终结果写入 light-task.md
 
+## 启动已审方案
+
+先复用有效审查与授权，按 `../superCoder-checkpoint/references/checkpoint.md` 的“方案审查何时结束”仅核影响差异。用户确认、启动及无关 HEAD 变化不触发重审。旧 ANALYSIS-ONLY 占位按 state-automation 的首次启动处理，不向规划阶段索要上一个 MR 的完成证据。
+
 ## 资源门禁
 
 - 若 `references/execution.md` 中要求读取共享资源，只能读取主技能目录 `../superCoder/...` 下的资源。
@@ -34,7 +38,7 @@ description: superCoder 专用，由主入口路由或点名时用于已授权�
 ## 职责
 
 - 在修改产品代码前运行 startup guard 和 pre-edit guard。
-- 正式执行者在完整单元验证通过后统一送审。末单元合并整体范围。自动初审一次、最多一次差异回审，详见 `../superCoder-review/references/vibe-coding-review.md`。
+- 按 advancement-mode 对照原验收与剩余缺口。组内 VERIFYING 只核验证和依赖；独立交付或组末统一送审，最多一次差异回审。
 - Review 与回审必须由新建隔离 subAgent 执行，不继承实施对话；本执行者负责按 findings 修复并落账，不兼任同候选 Reviewer。
 - 拒绝在 Analysis Gate 未通过、扫描未完成、语义决策/负向约束计数未清零，或处于 `BLOCKED_HUMAN_CONFIRMATION` / `HUMAN_INPUT_RECEIVED` 时启动执行。
 - 强制执行 allowed / forbidden 路径规则。

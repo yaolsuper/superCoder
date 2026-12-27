@@ -16,7 +16,8 @@ STANDARD / CONTROLLED 审计当前阶段应存在的 analysis、plan、执行契
 | current-task / progress / gates epoch、阶段或活动 MR 不一致 | `STATUS_CONSISTENCY_FAIL` |
 | 推进模式、确认边界或目标授权冲突 | `ADVANCEMENT_MODE_CONFLICT` |
 | STAGED_CHECK 下一单元缺当前 revision 的有效人工启动确认 | `WAITING_HUMAN_START`；不允许启动下一单元，当前已验收状态保留 |
-| 实际 diff 未 review，或 review 后改动未重新验证 | `REVIEW_EVIDENCE_FAIL` |
+| 已绑定 review_group 的中间单元 | 只核 VERIFYING、有效 validation、顺序和下游依赖。组末前不得独立验收，按 state-automation 处理 |
+| 到独立验收或组末时实际 diff 未 review，或 review 后改动未重新验证 | `REVIEW_EVIDENCE_FAIL` |
 | 单元/整体 review 缺真实隔离 subAgent、沿用实现上下文或无法解析派发/原始返回 | `DELIVERY_REVIEW_ISOLATION_REQUIRED`；不以主 Agent 自审代替 |
 | 目标完成缺整体 Vibe Coding 报告/当前绑定，或仍有必修缺陷/阻断项 | `DELIVERY_REVIEW_REQUIRED` / `DELIVERY_REVIEW_OPEN`；核 reviews（LIGHT 为内联）、finding 修复/验证/复核链及累计范围 |
 | Gate 引用的 analysis/plan/执行契约 revision 不可解析 | `SOURCE_CHAIN_FAIL` / `PLAN_REVISION_MISMATCH` |
