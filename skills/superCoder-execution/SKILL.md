@@ -1,6 +1,6 @@
 ---
 name: superCoder-execution
-description: "当 superCoder 任务已准备进入实现、产品代码修改、验证、执行恢复或 MR 执行时使用。"
+description: superCoder 专用，由主入口路由或点名时用于已授权单元的实现与送审。
 ---
 
 # superCoder 执行
@@ -11,7 +11,9 @@ description: "当 superCoder 任务已准备进入实现、产品代码修改、
 
 创建、读取或恢复账本前，读取 `../superCoder/references/shared/artifact-root.md` 并解析产物根目录；本技能所有 `.coder` 路径均按该规则替换。
 
-## 必读文件
+## 按当前动作读取
+
+只取适用章节，已核过的相同版本直接复用。引用其他协议不触发其工作流。
 
 - `../superCoder/references/shared/advancement-mode.md`：区分人工启动等待与目标内自动推进
 - 新任务的机器状态与编辑/验收前检查读取 `../superCoder/references/shared/state-automation.md`
@@ -32,7 +34,7 @@ description: "当 superCoder 任务已准备进入实现、产品代码修改、
 ## 职责
 
 - 在修改产品代码前运行 startup guard 和 pre-edit guard。
-- 按推进模式处理完整任务/MR 边界；自动执行方案检查、依赖对齐、实际 diff review 和验证，并保留各自证据。
+- 正式执行者在完整单元验证通过后统一送审。末单元合并整体范围。自动初审一次、最多一次差异回审，详见 `../superCoder-review/references/vibe-coding-review.md`。
 - Review 与回审必须由新建隔离 subAgent 执行，不继承实施对话；本执行者负责按 findings 修复并落账，不兼任同候选 Reviewer。
 - 拒绝在 Analysis Gate 未通过、扫描未完成、语义决策/负向约束计数未清零，或处于 `BLOCKED_HUMAN_CONFIRMATION` / `HUMAN_INPUT_RECEIVED` 时启动执行。
 - 强制执行 allowed / forbidden 路径规则。

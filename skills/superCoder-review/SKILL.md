@@ -1,17 +1,19 @@
 ---
 name: superCoder-review
-description: 用户明确要求 superCoder review、质量审核、回归风险或交付判断，或 superCoder 需求实现候选完成后需要主动 Vibe Coding 代码审查、报告落账与修复闭环时使用；不抢占普通独立代码审查。
+description: superCoder 专用，由主入口路由或点名时用于显式审查或正式单元送审。
 ---
 
 # superCoder 复核（Review）
 
-对明确的 superCoder review、质量审核、回归风险评估、发布判断、handoff 批准，以及交付链内的主动代码审查使用本可组合技能。需求实现候选完成时主动触发 Vibe Coding Code Review，组织可用原生审查或本技能审查并记录报告、驱动范围内修复与复核。普通独立 code review 的原生路由不变。
+仅处理显式 superCoder 审查或执行者送审。独立请求只读返回一次。已被派发的 Reviewer 直接审查并返回，不再派发、修复、核账或启动验收。普通独立 code review 交宿主。
 
 ## 执行产物位置
 
 创建、读取或恢复账本前，读取 `../superCoder/references/shared/artifact-root.md` 并解析产物根目录；本技能所有 `.coder` 路径均按该规则替换。
 
-## 必读文件
+## 按当前动作读取
+
+只取适用章节，已核过的相同版本直接复用。引用其他协议不触发其工作流。
 
 - `references/review.md`
 - 所有 review 与修复回审先读取 `references/vibe-coding-review.md` 的独立 subAgent 规则；新上下文只收必要原始输入，不继承实现对话，审查 subAgent 不参与修复
@@ -31,7 +33,7 @@ description: 用户明确要求 superCoder review、质量审核、回归风险�
 - 区分代码正确性、回归风险、流程合规性和发布 readiness。
 - 返回明确的批准、条件批准或阻断决策。
 - 将 findings 映射到统一 `decision`，但不重复实现账本审计或 Checkpoint 规则。
-- 需求交付前自动完成整体累计变更审查；报告入账后将已确认且在授权范围内的缺陷交 execution 修复，重新验证/复核后才允许目标完成，不将 review 本身变为写代码阶段。
+- 执行者在验证通过后统一送审，最后单元合并需求累计范围。自动初审一次，最多一次差异回审，未解决则停止自动循环并保留阻断。
 - 每轮实际派发新的隔离审查 subAgent，保留真实身份/派发/原始返回；不可派发时不使用主 Agent 自审代替，不伪造独立审查或 PASS。
 
 ## 禁止事项

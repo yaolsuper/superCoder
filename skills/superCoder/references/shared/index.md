@@ -85,7 +85,7 @@
 ## 禁止重复承载的内容
 
 - `skills/*/SKILL.md` 不复制详细矩阵、CP 表格、15 步流程或模板正文，只保留触发、职责和路由。
-- `harness/*` 不承载 `.coder` 语义、根因矩阵或完成态规则，只做动作到工具的映射。Cursor 的装载由 `hooks/session-start` 注入 `skills/using-superCoder/SKILL.md` 和入口全文，不把协议复制进 harness。
+- `harness/*` 不承载 `.coder` 语义、根因矩阵或完成态规则，只做动作到工具的映射。Cursor 的装载由 `hooks/session-start` 注入 `skills/using-superCoder/SKILL.md` 中的入口提示，不把协议复制进 harness。
 - 本文件不承载协议正文，只记录模块边界和维护依赖。
 - `skills/superCoder/config/module-map.yaml` 不承载自然语言执行规则，只记录可检查的文件映射。
 - `skills/superCoder/assets/templates/` 不承载触发边界、任务是否可执行的判断规则。

@@ -4,6 +4,7 @@
 
 ## 候选与范围
 
+- 当前单元与累计范围各自结论、共用派发引用、初审或差异回审及上次报告引用：
 - review_id / revision / 审查时间：
 - profile：VIBE_CODING；scope：requirement
 - 项目/目标、需求来源、Plan revision、MR 集合：

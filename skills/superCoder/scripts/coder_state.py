@@ -391,17 +391,19 @@ def guard(repo, project, state, action, paths=()):
     guard_bug_evidence(state["validation"], target_digest)
     if not state["validation"].get("command"):
         raise StateError("COMPLETION_EVIDENCE_FAIL", "real validation command is required")
-    if state["risk_mode"] != "LIGHT" and state.get("checkpoints", {}).get("CP5") != "PASS":
+    inspecting = action in ("unit-evidence", "goal-evidence")
+    if not inspecting and state["risk_mode"] != "LIGHT" and state.get("checkpoints", {}).get("CP5") != "PASS":
         raise StateError("CHECKPOINT_FAIL", "CP5")
-    if action == "complete":
-        if state["goal_complete"] and state.get("next_unit"):
-            raise StateError("COMPLETION_EVIDENCE_FAIL", "remaining unit contradicts goal completion")
-        if state["goal_complete"]:
+    if inspecting or action == "complete":
+        # A final candidate must be inspectable before CP5 and goal_complete.
+        if state["goal_complete"] or action == "goal-evidence":
+            if state.get("next_unit"):
+                raise StateError("COMPLETION_EVIDENCE_FAIL", "remaining unit contradicts goal completion")
             guard_delivery_review(repo, project, state)
             guard_bug_evidence(state["delivery_review"], target_digest)
-        if state["goal_complete"] and state["risk_mode"] != "LIGHT" and not scoped(project, "requirement-delivery-summary.md").is_file():
-            raise StateError("DELIVERY_SUMMARY_MISSING", "final business summary required")
-        return ["ACCEPT_CURRENT_UNIT"]
+            if state["risk_mode"] != "LIGHT" and not scoped(project, "requirement-delivery-summary.md").is_file():
+                raise StateError("DELIVERY_SUMMARY_MISSING", "final business summary required")
+        return ["READ_CONTEXT"] if inspecting else ["ACCEPT_CURRENT_UNIT"]
     if action != "start-next" or state["stage"] != "ACCEPTED":
         raise StateError("STATE_TRANSITION_INVALID", "next unit requires current acceptance")
     if state["execution_mode"] != "continuous_project":
@@ -566,10 +568,14 @@ def execute(args):
             guard(repo, project, candidate, "edit", candidate["code_paths"])
         elif candidate["stage"] == "ACCEPTED":
             guard(repo, project, candidate, "complete")
+        # Compare only after CAS and guards. A retry cannot hide stale evidence.
+        previous = {**candidate, "stage_epoch": state["stage_epoch"]}
+        if json.dumps(previous, sort_keys=True) == json.dumps(state, sort_keys=True):
+            return {"state": state, "changed": False}
         history = "\n\n## State transition\n" + json.dumps({"from_epoch": state["stage_epoch"], "to_epoch": candidate["stage_epoch"], "unit_id": candidate["mr_id"]}, ensure_ascii=False) + "\n"
         new = {name: render(text, candidate) + (history if name == "gates.md" else "") for name, text in texts.items()}
         commit(project, texts, new)
-        return {"state": candidate}
+        return {"state": candidate, "changed": True}
 
 
 def main(argv=None):
@@ -585,7 +591,7 @@ def main(argv=None):
         if name == "transition":
             sub.add_argument("--expected-epoch", type=int, required=True)
         if name == "check":
-            sub.add_argument("--action", choices=("read", "edit", "complete", "start-next"), default="read")
+            sub.add_argument("--action", choices=("read", "edit", "unit-evidence", "goal-evidence", "complete", "start-next"), default="read")
             sub.add_argument("--path", action="append", default=[])
         if name == "snapshot":
             sub.add_argument("--evidence", action="append", default=[])

@@ -5,7 +5,7 @@
 代码审查和质量审核必须严格控制逻辑，防止过度泛化。审查目标不是限制模型发现问题的能力，而是要求每个结论可复核、可定位、可验证。
 
 已进入 superCoder 交付链的内部实际 diff review 按 `../../superCoder/references/shared/advancement-mode.md` 自动执行，优先使用原生 review，无可用能力时使用本协议，不需要每个单元重复点名本技能。这一内部调用不改变普通独立 code review 的路由；质量证据与阶段启动授权分别记录。
-需求实现候选完成时，无论有无原生能力，都由 superCoder-review 按 `vibe-coding-review.md` 主动组织整体 Vibe Coding Code Review、报告落账和修复闭环。原生 review 是可用审查引擎，不能代替报告与 findings/修复追踪；逐 MR review 不自动替代需求累计变更审查。
+执行者在末单元验证后按 `vibe-coding-review.md` 合并送审，审查者直接返回，不递归派发。原生 review 是可用审查引擎，不能代替报告与 findings/修复追踪；逐 MR review 不自动替代需求累计变更审查。
 需要输出批准、条件批准、阻断，或与 Checkpoint / Ledger Audit 组合时，读取 `skills/superCoder/references/shared/decision-contract.md`。Review 负责质量 findings、严重度和证据，不复制账本完整性、Gate epoch 或 CP5 的判定规则。
 如果审查对象是本 Skill 生成的分析报告、实施计划、MR 文件、执行记录或验收决策等正式产物，还必须同时使用 `skills/superCoder-checkpoint/references/checkpoint.md`，并输出 Checkpoint 结论。
 如果审查对象是 BRD、PRD、ADD、LLD、DBD、MR 或 Coder 正式产物，必须读取 `skills/superCoder-checkpoint/references/document-review-checklist.md`，先判定文档/产物类型，再使用对应场景 checklist；不得只使用通用审查原则给出放行结论。

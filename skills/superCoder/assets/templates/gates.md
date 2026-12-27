@@ -4,6 +4,8 @@
 
 本模板只用于 STANDARD / CONTROLLED。新账本的状态摘要由 `../../references/shared/state-automation.md` 的机器块生成；下列业务门禁表按当前决策需要选择，不整份复制，不手写另一套 epoch/模式事实。
 
+同一输入与结论复用 gate_id。只追加新决策，更新账本、读取和核对自身不生成 Gate。
+
 默认落点：`.coder/<development_project_id>/gates.md`。文件顶部维护当前摘要，底部按 `gate_id` 追加历史决策。其他产物只引用 `gate_id` 与本文件路径。
 
 ```markdown

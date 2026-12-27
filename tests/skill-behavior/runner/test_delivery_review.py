@@ -30,6 +30,39 @@ class DeliveryReviewTests(unittest.TestCase):
         self.replace_state(state)
         return state
 
+    def test_combined_report_binds_two_scopes_and_noop_rechecks_evidence(self):
+        state = self.final_candidate()
+        earlier = self.repo / "previous.py"
+        earlier.write_text("v = 1")
+        review = state["delivery_review"]
+        review["scope_paths"].append(earlier.name)
+        review["code_digest"] = state_cli.delivery_code_digest(self.repo, self.project, review["scope_paths"])
+        self.assertNotEqual(state["review"]["code_digest"], review["code_digest"])
+        self.assertEqual(state["review"]["reviewer"], review["reviewer"])
+        self.assertEqual(state["review"]["path"], review["path"])
+        self.replace_state(state)
+        args = ("--expected-epoch", "1", "--input", self.input({**state, "stage_epoch": 2}))
+        self.assertFalse(self.cli("transition", *args)[1]["data"]["changed"])
+        earlier.write_text("v = 2")
+        self.assertEqual("VERIFICATION_STALE", self.cli("transition", *args)[1]["issues"][0]["code"])
+
+    def test_read_only_evidence_before_cp5_does_not_grant_acceptance(self):
+        state = self.final_candidate()
+        state.update(stage="VERIFYING", goal_complete=False)
+        del state["checkpoints"]["CP5"]
+        self.replace_state(state)
+        before = (self.project / "gates.md").read_bytes()
+        for action in ("unit-evidence", "goal-evidence"):
+            code, body = self.cli("check", "--action", action)
+            self.assertEqual(0, code, body)
+            self.assertEqual(["READ_CONTEXT"], body["data"]["allowed_actions"])
+        self.assertEqual(before, (self.project / "gates.md").read_bytes())
+        self.assertEqual("CHECKPOINT_FAIL", self.cli("check", "--action", "complete")[1]["issues"][0]["code"])
+        del state["delivery_review"]
+        self.replace_state(state)
+        self.assertEqual("DELIVERY_REVIEW_REQUIRED", self.cli("check", "--action", "goal-evidence")[1]["issues"][0]["code"])
+        self.assertEqual(0, self.cli("check", "--action", "unit-evidence")[0])
+
     def test_old_final_candidate_cannot_complete_without_delivery_report(self):
         state = self.final_candidate()
         del state["delivery_review"]

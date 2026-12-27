@@ -2,46 +2,31 @@
 
 > 开发执行协议技能 — 让 AI 编码可追踪、可审计、可验证
 
-## 概述
+## 如何选择流程
 
-superCoder 是一个面向 AI 辅助开发的 **执行协议（Execution Protocol）**，而非知识库或提示词模板。它不限制模型如何思考、提出方案或编码，而是通过控制 **输入、输出和过程**，使开发任务有界、可追溯、可审计、可验证。
+| 请求 | 默认动作 | 自动审查 |
+|---|---|---|
+| 解释、只读排查、单跑测试 | 直接报告证据与局限 | 无 |
+| 新的局部低风险改动，如调整按钮文案 | 核范围、改动、检查 diff、验证，无需建账 | 无 |
+| 有留痕要求的单轮低风险改动 | LIGHT 单文件 | 合并单元和整体审查 |
+| 跨轮、中等风险 | STANDARD 可恢复交付 | 完整单元验证后送审 |
+| BUG、事故、迁移、多 MR、高风险或发布裁决 | CONTROLLED，BUG 修改前须溯源并确认目标和修复方案 | 保留独立审查和相应门禁 |
 
-**核心理念**：产品需求分析交给产品技能，开发分析与代码实施由 superCoder 可恢复、可审计地推进。
+已经关联账本、待确认、指定审计或涉及接口、数据、依赖、架构、权限的任务不能走直接改动。单纯咨询不构成正式验收。普通独立 code review 交宿主处理。产品研究和 spec 优化仅在显式指定时进入 superCoder。
 
-## 解决的问题
+## 按需挂载
 
-在长需求开发过程中，AI Coding 工具面临三大工程实践风险：
+- 宿主支持目录软链接且可读取本地完整仓库时，将 `mount/` 作为技能搜索根，或仅注册解析后的 `skills/superCoder/`。仅主入口参与发现，按真实路径访问同仓的子协议。保留完整仓库，勿单独复制主目录。
+- 需要直接点名各子技能、宿主不跟随软链接或限制跨目录访问时，继续挂载 `skills/`。两种目录选一个，避免重复发现。
+- Cursor 按 [钩子配置](hooks/hooks-cursor.json) 仅注入路由提示。旧版 Read 钩子保留兼容，不再修改读取范围。
 
-| 风险 | 表现 | superCoder 的应对 |
-|------|------|-------------------|
-| **上下文漂移** | 多轮对话后模型遗忘早期约束，产出与初始需求渐行渐远 | Markdown 驱动状态：`.coder/` 文件是唯一可恢复状态源，每轮必须从文件读取而非依赖聊天记忆 |
-| **目标漂移** | 模型自行扩大或偏离需求范围，"顺手多改了几个地方" | 执行链 + 阶段门禁：阶段开发检查模式按完整单元人工确认启动；目标结果模式在授权目标内通过检查后自动推进 |
-| **局部补丁化** | 模型逐处打补丁而非系统性实现，修改碎片化、缺乏整体性 | 变更边界 + 审计记录：每次修改前必须通过 pre-edit guard（9 项硬检查）、变更计划门（逐文件声明意图与风险）、路径守卫（allowed/forbidden paths）；执行记录与 Diff 检查确保变更可追溯 |
+## 正式交付如何减少重复
 
-superCoder 将 AI Coding 从 **"自由生成代码"** 升级为 **"可控的软件工程流程"**，通过以下机制实现：
+- 同一 Step 的连续成功动作合并记录。失败、重试、回退和授权变化保留。只更新发生变化的事实，记录本身不再生成记录。只增加 epoch 的转换通过守卫后返回原状态。
+- 执行者统一送审。最后一个单元与需求整体共用一次派发、一个报告，分别核范围与摘要。每单元一次自动初审，最多一次差异回审。仍有必修项时停止自动派发，给出未完成项与恢复条件。
+- 审计只提供事实，CP5 作裁决。需要提前查证据时使用 `check --action unit-evidence` 或 `goal-evidence`，二者均不放行。验收后再按授权决定是否启动下一单元。
 
-- **Gate 单一账本** — `gates.md` 融合 Gate/Checkpoint 状态；开发分析、计划、MR、执行、验证和恢复产物继续独立保留
-- **阶段门禁** — CP0-CP5 六级检查点，Blocker 阻断所有下游生成
-- **证据优先人工确认** — 分析先扫描代码、配置、Schema、测试与历史决策；只有系统证据无法解决的关键问题才进入 `BLOCKED_HUMAN_CONFIRMATION`，回答后返回分析复核
-- **BUG 修复先溯源再确认方案** — 先把用户操作绑定到真实写入入口并写独立根因，再形成修复方案；两种推进模式都在改产品代码前人工确认目标版本和当前方案版本。确认只覆盖当轮列出的入口和非目标。新证据打中已确认不改的入口时，先修订目标再改代码。回归重放用户原始请求
-- **变更边界** — `allowed_paths` / `forbidden_paths` 路径守卫，每次文件修改必须校验合规性
-- **审计记录** — 执行记录、偏差记录、验证结果全程留痕，任何变更可追溯到源头分析
-- **回滚机制** — 三级回滚策略（精确文件恢复、Git 辅助恢复、脚本回滚）+ 偏差升级策略（连续 3 次失败自动升级为 HIGH 风险）
-
-## 适用场景
-
-当任务已进入开发分析或 code delivery 阶段，并涉及以下行为时，默认激活 superCoder（无需用户显式声明）：
-
-- 基于已确认需求或 spec 读取代码并形成开发实现分析
-- 生成开发实施计划、迁移计划或 MR 拆分 / 推进
-- BUG、缺陷、回归、事故或 hotfix 修复
-- 修改产品代码并运行测试 / 验证
-- 显式 superCoder review、质量审核、回归风险评估或放行判断
-- 生成本次需求相关的 git add / commit 范围
-
-产品发现、需求优化、范围澄清、价值/优先级判断，以及 PRD / BRD / MRD / 产品 spec 的完善，默认交由可用的产品分析技能处理。superCoder 保留需求分析能力，但只有用户直接点名 `$superCoder` / “使用 superCoder”，或上游启动技能显式指定 superCoder 接管时才在该阶段执行；“分析”“规划”等泛化措辞本身不会触发。
-
-普通独立代码审查优先使用当前 harness 的原生 review 能力；明确 superCoder review/放行判断或本交付链的需求候选完成时进入 `superCoder-review`，后者主动组织原生或 fallback 审查并落账。
+设计对照、实测数据与验证范围见 [流程优化记录](tests/skill-behavior/results/2026-12-27-workflow.md)。
 
 ## 版本
 
@@ -53,7 +38,7 @@ superCoder 将 AI Coding 从 **"自由生成代码"** 升级为 **"可控的软�
 
 ### 执行链
 
-开发生命周期遵循固定链式流程：
+正式交付按当前阶段进入以下流程。
 
 ```
 development analysis → delivery plan → optional MR split → execution → verification
@@ -65,11 +50,11 @@ development analysis → delivery plan → optional MR split → execution → v
 
 ### Gate-first 融合
 
-需求实现候选完成后，superCoder-review 主动触发 [Vibe Coding Code Review](skills/superCoder-review/references/vibe-coding-review.md)，检查本需求累计变更。STANDARD / CONTROLLED 将正式报告写入 reviews，Gate 与执行/验证账本引用报告及 finding 修复证据；LIGHT 在 light-task.md 内联记录。授权范围内确认缺陷自动修复，受影响验证与回审闭合后再声明目标完成。最终状态必须绑定 delivery_review 的累计文件与报告摘要；原生 review 可作引擎，不能替代落账与修复闭环。
+执行者在末单元验证通过后统一发起 [Vibe Coding Code Review](skills/superCoder-review/references/vibe-coding-review.md)，检查本需求累计变更。STANDARD / CONTROLLED 将正式报告写入 reviews，Gate 与执行/验证账本引用报告及 finding 修复证据；LIGHT 在 light-task.md 内联记录。授权范围内确认缺陷自动修复，受影响验证与回审闭合后再声明目标完成。最终状态必须绑定 delivery_review 的累计文件与报告摘要；原生 review 可作引擎，不能替代落账与修复闭环。
 
 所有代码/方案 Review 与修复回审都由每轮新建的隔离 subAgent 执行，只收必要原始需求、契约、候选与真实证据，不继承实现者对话/推导。父 Agent 修复并落账，新 subAgent 回审；不可派发或没有真实返回时不以自审放行。单元与整体 review 均绑定真实 reviewer/implementer 身份、fork_none 上下文与派发引用。
 
-原开发流程的 analysis、plan、执行契约、current-task、progress、handoff/context/task-state、operations、execution record、validation 和需求落地摘要全部保留。执行契约通常是独立 MR；仅当 BUG 根因与 Plan 已明确、只有一个不可再拆 MR 且无需独立审批时，Plan 可直接承担 MR 契约，避免 Plan/MR 重复。Gate 内容仍统一融合到 `gates.md`。
+STANDARD / CONTROLLED 的 analysis、plan、执行契约、current-task、progress、handoff/context/task-state、operations、execution record、validation 和需求落地摘要全部保留。执行契约通常是独立 MR；仅当 BUG 根因与 Plan 已明确、只有一个不可再拆 MR 且无需独立审批时，Plan 可直接承担 MR 契约，避免 Plan/MR 重复。Gate 内容仍统一融合到 `gates.md`。
 
 ### 推进模式与阶段升级
 
@@ -156,15 +141,15 @@ workspace:
 
 新建项目的 `development_project_id` 基础名称优先级：任务/MR 合约字段 → `.coder-config.yaml` workspace 字段 → `.coder-config.yaml` project.name → 仓库目录名。生成时规范化为 `<YYYYMMDD>-<base-name>`，日期在最前；禁止 `<base-name>-YYYYMMDD`。带日期的新建产物文件名同样以 `YYYYMMDD-` 开头。已有项目原样沿用既有 ID，不跨日重命名，也不为了把日期挪到前面而改名。
 
-## 精简执行流程
+## 正式任务恢复与验收
 
 ```
 ① 从 handoff/context/task-state、current-task、progress、gates 和当前 MR 恢复
 ② 启动门与 pre-edit guard
-③ 追加 transition evidence 并更新唯一状态
+③ 仅当状态有变化时执行转换
 ④ 路径守卫与实施
-⑤ Diff、Checkpoint 与验证
-⑥ 追加 evidence、更新 delivery、给出验收决策
+⑤ 检查 diff、验证、合并送审
+⑥ 核现有证据、CP5 裁决、更新验收状态
 ```
 
 ## 项目配置
@@ -226,9 +211,9 @@ superCoder/
 
 ## 快速开始
 
-1. 在项目根目录创建 `.coder-config.yaml`（参考 [skills/superCoder/config/coder-config-example.yaml](skills/superCoder/config/coder-config-example.yaml)）
+1. 如需自定义正式流程，在项目根目录创建 `.coder-config.yaml`（参考 [skills/superCoder/config/coder-config-example.yaml](skills/superCoder/config/coder-config-example.yaml)）
 2. 提出开发实施计划、MR 拆分、BUG 修复或代码实现请求，技能会在 code delivery 阶段自动触发；产品需求/spec 分析需显式指定 superCoder 才由本技能接管
-3. 执行产出物自动写入 `<artifact_base>/<development_project_id>/`（默认 `.coder`）
+3. 正式任务产出物写入 `<artifact_base>/<development_project_id>/`（默认 `.coder`）
 4. 通过检查点门和验收决策逐步推进
 
 ## v2.1 Knowledge Trace

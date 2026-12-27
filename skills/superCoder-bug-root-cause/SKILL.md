@@ -1,6 +1,6 @@
 ---
 name: superCoder-bug-root-cause
-description: 当 superCoder 任务涉及 BUG、缺陷、回归、生产事故、hotfix 或 P0-P2 修复时使用。
+description: superCoder 专用，由主入口路由或点名时用于故障溯源与修复确认。
 ---
 
 # superCoder BUG 根因
@@ -11,7 +11,9 @@ description: 当 superCoder 任务涉及 BUG、缺陷、回归、生产事故、
 
 创建、读取或恢复账本前，读取 `../superCoder/references/shared/artifact-root.md` 并解析产物根目录；本技能所有 `.coder` 路径均按该规则替换。
 
-## 必读文件
+## 按当前动作读取
+
+只取适用章节，已核过的相同版本直接复用。引用其他协议不触发其工作流。
 
 - `../superCoder/references/shared/advancement-mode.md`：BUG 也按所选推进模式确认或自动启动，根因要求不变
 - `references/bug-root-cause.md`

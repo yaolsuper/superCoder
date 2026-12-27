@@ -12,7 +12,7 @@ STRIP = ROOT / "hooks/strip-protocol-read-limit.py"
 
 
 class CursorHookTests(unittest.TestCase):
-    def test_session_start_injects_entry_without_rewriting_protocol(self) -> None:
+    def test_session_start_only_injects_routing_hint(self) -> None:
         completed = subprocess.run(
             [str(SESSION)],
             cwd=ROOT,
@@ -24,12 +24,23 @@ class CursorHookTests(unittest.TestCase):
         self.assertEqual(0, completed.returncode, completed.stderr)
         payload = json.loads(completed.stdout)
         context = payload["additional_context"]
-        self.assertIn("<EXTREMELY_IMPORTANT>", context)
-        self.assertIn("全局硬约束", context)
-        self.assertIn("路由表", context)
-        self.assertNotIn("账本语义", context)
+        self.assertLess(len(completed.stdout.encode()), 512)
+        self.assertIn(str(ROOT / "skills/superCoder/SKILL.md"), context)
+        self.assertNotIn("BLOCKED_HUMAN_CONFIRMATION", context)
+        hooks = json.loads((ROOT / "hooks/hooks-cursor.json").read_text())["hooks"]
+        self.assertNotIn("preToolUse", hooks)
 
-    def test_protocol_read_drops_limit_and_code_read_keeps_it(self) -> None:
+    def test_single_mount_has_one_entry_and_resolves_routes(self):
+        entry = ROOT / "mount/superCoder"
+        self.assertEqual([entry / "SKILL.md"], list(entry.rglob("SKILL.md")))
+        self.assertEqual((ROOT / "skills/superCoder").resolve(), entry.resolve())
+        self.assertLess((entry / "SKILL.md").stat().st_size, 4096)
+        for child in (ROOT / "skills").glob("superCoder-*/SKILL.md"):
+            route = Path("..") / child.parent.name / child.name
+            self.assertIn(str(route), (entry / "SKILL.md").read_text())
+            self.assertTrue((entry / route).is_file())
+
+    def test_legacy_hook_preserves_read_limits(self) -> None:
         protocol = subprocess.run(
             [str(STRIP)],
             input=json.dumps(
@@ -49,9 +60,7 @@ class CursorHookTests(unittest.TestCase):
             timeout=10,
         )
         self.assertEqual(0, protocol.returncode, protocol.stderr)
-        updated = json.loads(protocol.stdout)["updated_input"]
-        self.assertNotIn("limit", updated)
-        self.assertNotIn("offset", updated)
+        self.assertNotIn("updated_input", json.loads(protocol.stdout))
 
         code = subprocess.run(
             [str(STRIP)],

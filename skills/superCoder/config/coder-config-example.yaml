@@ -135,6 +135,7 @@ review:
   require_reasoning_chain: true
   require_validation_note: true
   forbid_unbounded_generalization: true
+  # 仅用于适用的正式检查点。复用同一派发证据，CP 本身不另派审。
   require_checkpoint_review: true
   checkpoint_status_file: "gates.md"
   checkpoint_reports_dir: "reviews"

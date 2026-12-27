@@ -145,7 +145,7 @@ auto_start_next_allowed: true | false
 
 ## Markdown 状态源规则
 
-项目内 Markdown 文件是唯一可恢复状态源。`update_plan`、IDE TODO、聊天回复和模型记忆只允许作为临时展示，必须在本轮结束前镜像回写到 `.coder/<development_project_id>/`。
+项目内 Markdown 文件是唯一可恢复状态源。`update_plan`、IDE TODO、聊天回复和模型记忆只允许作为临时展示，仅在出现可恢复的新事实时更新 `.coder/<development_project_id>/`。
 
 | 状态信息 | 必须回写文件 |
 |---|---|
@@ -162,7 +162,7 @@ auto_start_next_allowed: true | false
 
 ## 跨模型恢复结构
 
-当用户说“继续”“开始执行”“实施开发”“直到任务完成”，或当前模型不是生成上一阶段产物的模型时，先读取 `handoff`、`progress_overview`、`gate_ledger`、`task_state` 和当前 MR，再输出恢复门禁。恢复结果必须写回：
+当用户说“继续”“开始执行”“实施开发”“直到任务完成”，或当前模型不是生成上一阶段产物的模型时，先读取 `handoff`、`progress_overview`、`gate_ledger`、`task_state` 和当前 MR，再输出恢复门禁。仅当恢复发现新阻塞、范围变化或阶段变更时写回。相同结论直接引用。
 
 ```yaml
 resume_gate:
@@ -612,7 +612,7 @@ review_profile:
   next_action: 下一步动作
 ```
 
-只追加新条目，不修改、删除或重新排序已有 `operation_id`。没有对应 operation 和 evidence 的 MR Task 不得进入终态。
+同一 Step 连续成功动作合并为一条，失败、重试和回退分别保留。普通查询、重复核对与记账本身不生成新条目。只追加新条目，不修改、删除或重新排序已有 `operation_id`。没有对应 operation 和 evidence 的 MR Task 不得进入终态。
 
 ## 偏差记录
 

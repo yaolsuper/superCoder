@@ -17,12 +17,12 @@
 - 验收方式：
 - pre-edit 结论与理由：
 
-## 实际变更与 review
+## 实际变更
 - 实际 diff/范围：
-- review 结论、问题与修复：
 
 ## Vibe Coding Code Review
 - 目标整体范围、scope_paths 与当前候选：
+- 初审或差异回审、实际派发与原始返回引用：
 - 实际 engine/reviewer、已检查与未覆盖项：
 - findings、关闭条件及修复/验证/复核引用：
 - 当前结论、open_blocker_count / open_required_fix_count、剩余项：

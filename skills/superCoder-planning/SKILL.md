@@ -1,6 +1,6 @@
 ---
 name: superCoder-planning
-description: 当 superCoder 任务要求开发实现分析、实施规划、迁移评估、阶段计划或 MR 拆分时使用；产品需求或 spec 优化仅在显式指定 superCoder 时使用。
+description: superCoder 专用，由主入口路由或点名时用于实施分析、计划与 MR 设计。
 ---
 
 # superCoder 规划
@@ -11,7 +11,9 @@ description: 当 superCoder 任务要求开发实现分析、实施规划、迁�
 
 创建、读取或恢复账本前，读取 `../superCoder/references/shared/artifact-root.md` 并解析产物根目录；本技能所有 `.coder` 路径均按该规则替换。
 
-## 必读文件
+## 按当前动作读取
+
+只取适用章节，已核过的相同版本直接复用。引用其他协议不触发其工作流。
 
 - `../superCoder/references/shared/advancement-mode.md`：选择/恢复推进模式、目标授权和计划确认来源
 - STANDARD / CONTROLLED 读取 `references/planning.md`；LIGHT 读取 `../superCoder-execution/references/light-execution.md`，用 light-task.md 内的分析/方案小节完成当前请求

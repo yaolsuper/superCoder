@@ -63,7 +63,7 @@
 7. Checkpoint 状态更新结果
 8. 验收决策
 
-每轮结束前更新 current-task、progress、gates、handoff/context/task-state、operations/execution record 和 validation。没有新鲜验证、账本不一致或存在未处理 Blocker 时不得声明完成；普通 Gate 结论不另建 checkpoint-status 或空 review。
+只在状态、证据、阻塞或交接变化时更新对应事实源，其他文件引用。没有新鲜验证、账本不一致或存在未处理 Blocker 时不得声明完成；普通 Gate 结论不另建 checkpoint-status 或空 review。
 
 分析、规划或 MR 拆分完成前必须确认：证据矩阵、分析结论映射、计划确认门禁、MR 来源链路、专项复核报告、Checkpoint 状态和项目进度总览卡片的状态一致性检查都已生成。
 专项复核报告必须写明 document_type 和 checklist_set。

@@ -54,7 +54,7 @@ python3 tests/skill-behavior/runner/run_scenarios.py --scenario P1-P34 --format 
 | P40 development input and solution design | solution-design / implementation-plan / planning / checkpoint / execution | 强制补产品文档、无整体架构或公共契约、MR 与 Plan 不一致、计划授权进入编码、无关变更强制完整设计 |
 | P42 Vibe Coding delivery review | review / vibe-coding-review / execution / verification / state CLI | 目标完成前漏整体审查/报告、只审最后 MR、finding 未修复或无当前验证复核、越界或伪造原生审查 |
 | P43 BUG target confirmation | bug-root-cause / bug-target / state CLI | 缺启动前人工目标确认、未溯源或未确认修复方案就改代码、凭方法名绑定入口并排除其他写入入口、确认继承上一轮未重列的非目标、新证据打中非目标后直接改代码、用其他入口单测代替原请求、AUTO_CHECKED 放行 BUG、从异常脑补预期、通过改变验收掩盖偏离、目标或方案修订后复用旧确认/验证 |
-| P44 Cursor context load | `hooks/session-start` / `using-superCoder` | 会话未注入入口全文，或为适配截断读取改写通用 SKILL |
+| P44 Cursor context load | `hooks/session-start` / `using-superCoder` | 会话注入入口全文或强制取消有界读取 |
 | P39 state automation | state CLI / state-automation | 漂移/过期证据仍执行、确认跨 revision 复用、中断后继续、恢复覆盖外部修改 |
 
 P37/P38 同时含允许推进和必须阻断的变体，以各规格的可观察判据为准。通用 runner 尚未执行完整变体矩阵，仍返回 NOT_RUN；独立前向 smoke 用例单独记录，不提升整个场景为 PASS。

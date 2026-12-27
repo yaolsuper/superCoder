@@ -193,6 +193,23 @@ class StateCliTests(unittest.TestCase):
         self.replace_state(state)
         self.assertEqual("EVIDENCE_STALE", self.cli("check", "--action", "start-next")[1]["issues"][0]["code"])
 
+    def test_epoch_only_transition_does_not_write_or_advance(self):
+        state = sample_state()
+        self.init(state)
+        before = {name: (self.project / name).stat().st_ino for name in state_cli.FILES}
+        args = ("--expected-epoch", "1", "--input", self.input({**state, "stage_epoch": 2}))
+        for _ in range(2):
+            code, body = self.cli("transition", *args)
+            self.assertEqual(0, code, body)
+            self.assertEqual({"changed": False, "state": state}, body["data"])
+        self.assertEqual(before, {name: (self.project / name).stat().st_ino for name in state_cli.FILES})
+        self.assertNotIn("State transition", (self.project / "gates.md").read_text())
+        changed = {**state, "stage_epoch": 2, "stage": "VERIFYING"}
+        code, body = self.cli("transition", "--expected-epoch", "1", "--input", self.input(changed))
+        self.assertEqual(0, code, body)
+        self.assertEqual({"changed": True, "state": changed}, body["data"])
+        self.assertEqual(1, (self.project / "gates.md").read_text().count("State transition"))
+
     def test_epoch_drift_and_compare_and_swap_preserve_state(self):
         state = sample_state()
         self.init(state)

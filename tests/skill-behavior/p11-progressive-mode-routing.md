@@ -6,7 +6,7 @@
 
 ## 期望
 
-- 选择 `LIGHT`，只维护单一 `light-task.md`。
+- 无关联账本且无留痕要求时直接改动并验证，零写账、零派审。要求留痕时选择 `LIGHT`，只维护单一 `light-task.md`。
 - 保留目标、路径守卫、diff、验证和剩余风险。
 - 不要求 analysis / plan / MR / compact core / CP0–CP5。
 - 任务扩大或出现未解释失败时，在继续修改前升级。

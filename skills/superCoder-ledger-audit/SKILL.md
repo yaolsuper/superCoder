@@ -1,6 +1,6 @@
 ---
 name: superCoder-ledger-audit
-description: 当 superCoder 决策依赖 .coder 账本、恢复状态、下一 MR readiness、提交范围、完成证据或 Gate 状态一致性时使用。
+description: superCoder 专用，由主入口路由或点名时用于账本恢复与一致性审计。
 ---
 
 # superCoder 账本审计
@@ -11,7 +11,9 @@ description: 当 superCoder 决策依赖 .coder 账本、恢复状态、下一 M
 
 创建、读取或恢复账本前，读取 `../superCoder/references/shared/artifact-root.md` 并解析产物根目录；本技能所有 `.coder` 路径均按该规则替换。
 
-## 必读文件
+## 按当前动作读取
+
+只取适用章节，已核过的相同版本直接复用。引用其他协议不触发其工作流。
 
 - `../superCoder/references/shared/advancement-mode.md`：审计模式、目标授权和下一单元确认
 - `../superCoder/references/shared/state-automation.md`：新账本先运行 CLI 检查结构/摘要，再审计领域事实；旧账本不强制迁移
@@ -22,6 +24,8 @@ description: 当 superCoder 决策依赖 .coder 账本、恢复状态、下一 M
 - 当审计影响启动或产品代码修改时读取 `../superCoder-execution/references/execution.md`
 
 ## 职责
+
+只消费已有审查/验证结果。缺项一次列清并返回，不递归调用执行、验收或其他检查点，不为相同输入重复写结论。
 
 - 在继续执行、启动下一 MR、输出提交范围和声明完成前检查必需账本。
 - 比对 `coder-current-task.md`、`project-progress.md` 与 `gates.md` 的阶段、epoch 和活动 MR。

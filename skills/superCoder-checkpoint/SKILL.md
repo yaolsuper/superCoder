@@ -1,6 +1,6 @@
 ---
 name: superCoder-checkpoint
-description: 当 superCoder 任务需要 CP0-CP5 判断、正式产物复核、依赖顺序复核、blocker 处理或角色分离复核时使用。
+description: superCoder 专用，由主入口路由或点名时用于CP0–CP5 裁决。
 ---
 
 # superCoder 检查点（Checkpoint）
@@ -11,7 +11,9 @@ description: 当 superCoder 任务需要 CP0-CP5 判断、正式产物复核、�
 
 创建、读取或恢复账本前，读取 `../superCoder/references/shared/artifact-root.md` 并解析产物根目录；本技能所有 `.coder` 路径均按该规则替换。
 
-## 必读文件
+## 按当前动作读取
+
+只取适用章节，已核过的相同版本直接复用。引用其他协议不触发其工作流。
 
 - `../superCoder/references/shared/advancement-mode.md`：按模式核对阶段授权、依赖和 review 证据
 - `references/checkpoint.md`
@@ -24,6 +26,8 @@ description: 当 superCoder 任务需要 CP0-CP5 判断、正式产物复核、�
 - 涉及角色分离时读取 `references/prompts/generator.md`、`references/prompts/reviewer.md` 或 `references/prompts/fixer.md`
 
 ## 职责
+
+只消费已有审查/验证结果。缺项一次列清并返回，不递归调用执行、验收或其他检查点，不为相同输入重复写结论。
 
 - 按依赖顺序应用 CP0-CP5。
 - 基于证据输出 PASS / CONDITIONAL_PASS / FAIL。

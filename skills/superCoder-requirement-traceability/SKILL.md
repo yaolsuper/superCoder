@@ -1,6 +1,6 @@
 ---
 name: superCoder-requirement-traceability
-description: 当已进入 superCoder 交付链的任务需要生成需求最终落地摘要，或在开发分析中发现、判断和记录历史关联需求时使用；不作为产品需求分析的独立触发入口。
+description: superCoder 专用，由主入口路由或点名时用于需求关联与落地摘要。
 ---
 
 # superCoder 需求追踪
@@ -11,7 +11,9 @@ description: 当已进入 superCoder 交付链的任务需要生成需求最终�
 
 创建、读取或恢复账本前，读取 `../superCoder/references/shared/artifact-root.md` 并解析产物根目录；本技能所有 `.coder` 路径均按该规则替换。
 
-## 必读文件
+## 按当前动作读取
+
+只取适用章节，已核过的相同版本直接复用。引用其他协议不触发其工作流。
 
 - `references/requirement-traceability.md`
 - 生成摘要时读取 `../superCoder/assets/templates/requirement-delivery-summary.md`

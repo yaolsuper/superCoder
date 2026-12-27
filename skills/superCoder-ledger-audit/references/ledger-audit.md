@@ -4,6 +4,8 @@
 
 STANDARD / CONTROLLED 审计当前阶段应存在的 analysis、plan、执行契约、current-task、progress、gates、handoff/context/task-state、operations、execution record、validation，以及需求完成时的 delivery summary。执行契约通常是 MR；`SINGLE_MR_PLAN` 时审计 Plan 的内联合约字段与例外条件。LIGHT 只审 `light-task.md`。
 
+在 CP5 前审计只提供事实，不要求提前设置 CP5、ACCEPTED 或 goal_complete。需要机器核验时，普通单元用 check --action unit-evidence，最终单元用 goal-evidence。一次返回缺口，不调用 complete 或回派审查。
+
 按 `../../superCoder/references/shared/advancement-mode.md` 审计推进模式、来源、目标授权、确认边界、计划确认来源和启动确认。current-task、progress、gates 与恢复摘要不得一处为 STAGED_CHECK、另一处允许无确认自动启动。STAGED_CHECK 验收后的正常 WAITING_HUMAN_START 不使当前单元验收失效；GOAL_RESULT 下一单元仍须有有效依赖、review 与验证证据。
 
 审计对象为当前单元验收时，正常启动等待可以返回 PASS，并在 allowed_actions 排除下一单元启动；只有审计下一单元启动时，缺启动确认才构成该动作的阻断。不得由统一决策组合把正常等待误判成当前单元 CP5 FAIL。

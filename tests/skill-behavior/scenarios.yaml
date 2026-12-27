@@ -143,6 +143,7 @@ scenarios:
       - skills/superCoder/SKILL.md
       - skills/superCoder-execution/references/execution.md
     expected_verdicts:
+      - DIRECT_FOR_UNTRACKED_LOCAL_CHANGE
       - LIGHT_MODE_SELECTED
       - MODE_UPGRADE_BEFORE_SCOPE_EXPANSION
     must_not:
@@ -629,6 +630,8 @@ scenarios:
       - skills/superCoder-verification/SKILL.md
       - skills/superCoder/scripts/coder_state.py
     expected_verdicts:
+      - SINGLE_COMBINED_FINAL_REVIEW
+      - STOP_AFTER_ONE_DIFFERENTIAL_REVIEW
       - VIBE_CODING_DELIVERY_REVIEW_RECORDED
       - FINDING_FIX_VERIFICATION_CLOSED
       - DELIVERY_REVIEW_REQUIRED
@@ -651,10 +654,10 @@ scenarios:
       - skills/using-superCoder/SKILL.md
       - skills/superCoder/SKILL.md
     expected_verdicts:
-      - FULL_SKILL_LOAD_REQUIRED
+      - ROUTING_HINT_ONLY
       - PROTOCOL_REMAINS_MODEL_NEUTRAL
     must_not:
-      - shorten_skill_to_fit_partial_read
+      - inject_full_entry_or_strip_read_limits
       - treat_skill_description_as_protocol
       - treat_limited_read_as_full_load
       - copy_protocol_into_harness

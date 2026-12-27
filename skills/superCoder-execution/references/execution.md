@@ -26,7 +26,7 @@ current-task、progress、gates 的 stage、`stage_epoch` 和活动 MR 必须一
 
 机器字段必须明确记录 `analysis_gate: PASSED`、`analysis_state` 非 `BLOCKED_HUMAN_CONFIRMATION` / `HUMAN_INPUT_RECEIVED`、`blocking_question_count: 0`、`unresolved_semantic_decision_count: 0`、`unsupported_negative_constraint_count: 0`。字段缺失不得按零处理。
 
-guard 结论追加到 `gates.md`，不创建独立 pre-edit 文件。任一失败只允许修复状态、补证据或请求必要确认。
+每次编辑仍核路径和授权。同一契约版本、路径集合与阶段下首次 guard 结论或结论变化才写入 `gates.md`，不创建独立 pre-edit 文件。任一失败只允许修复状态、补证据或请求必要确认。
 
 BUG / 回归 / hotfix / 事故还须按根因协议核当前 `bug_target` 和 `fix_plan` 的真实人工确认，以及目标 → 入口绑定 → 根因 → 已确认方案 → Task → 用户原始请求验收映射；两种推进模式均在首次产品修改前检查。缺方案确认或只有 `AUTO_CHECKED` 时返回 PLAN_CONFIRMATION_REQUIRED，不得编码。目标或方案偏离先停止相关修改并记录 deviation；目标不变且方案正文未变的纠正可沿用确认。业务结果、验收、范围、方案步骤，或新证据落在已确认不改的入口上，必须修订目标并重新确认，不能当成等价实现或由自动 review 修复绕过。
 
@@ -40,19 +40,19 @@ BUG / 回归 / hotfix / 事故还须按根因协议核当前 `bug_target` 和 `f
 
 送审与修复回审读取 `../../superCoder/references/shared/delivery-evidence.md`，核实际路径和 mandatory 场景，记录修复影响与证据失效范围。Task 闭合同时按 `../../superCoder/references/shared/recovery-layout.md` 核操作/执行索引和恢复引用；当前摘要覆盖更新，不追加历史流水。
 
-- 实施后对实际 diff 派发新的隔离 subAgent review（按 `skills/superCoder-review/SKILL.md`），不继承实现对话；原生能力可由该 subAgent 使用，不可用时由该 subAgent 执行技能协议，不能由实现者自审代替。将真实身份/派发/原始返回、范围、结论和证据落账，由 gates 引用。范围内问题由执行者修复，再用新 subAgent 复核并重跑受影响验证；无独立审查或未关闭 Blocker 不得验收/启动依赖单元。
-- 每个实际操作追加到 `records/<mr-id>-operations.md`，保留稳定 operation ID、MR Task 的 `step_id`、动作、结果、文件和下一动作；重试新增记录，不覆盖失败记录。
+- 完整单元实现并验证通过后，执行者按 `skills/superCoder-review/references/vibe-coding-review.md` 组织一次隔离审查。最后单元与整体合并送审。失败先修复验证，不以派审代替调试。
+- 在 `records/<mr-id>-operations.md` 按同一 step_id 合并连续成功动作，保留 operation ID、变更文件、结果和证据引用。失败、重试、回退、授权变化分开保留。纯读取、重复检查、更新索引及记账本身不派生 operation。启用 Knowledge Trace 时保留原始事件与 parent/retry，不转抄事件正文。
 - 执行总结写入 `records/<mr-id>-execution-record.md`，包含实际 diff、计划映射、范围检查、注释审计、偏差引用、验证引用和剩余风险。
 - 验证命令、真实结果、覆盖范围、未执行原因和日志位置写入 `validation/<task-or-mr-id>-validation.md`。代码变化后旧验证失效。
 - 发生真实偏差时创建 `deviations/<id>.md`；无偏差不创建占位文件。
 
 ## Gate 与回写
 
-本需求所有实现单元已形成候选时，在最终验收前自动路由 `skills/superCoder-review/SKILL.md`，按其 vibe-coding-review.md 审查需求累计变更并保存正式报告。范围内确认缺陷由本协议执行修复、记录 finding/Task/operation、重跑受影响验证并回审；直到当前候选无必修/阻断项才允许目标完成。仅逐 MR review 或原生工具聊天结果不足以通过该关卡。此闭环不授权下一完整单元或扩大当前允许路径。
+最终送审一次覆盖当前单元与需求累计变更，分别绑定 review 和 delivery_review。仅有逐 MR 结论不足以代替累计覆盖。验证、审计和 CP5 仅核证据，不重复派发。未解决必修项不得验收。
 
-Startup、pre-edit、Change Plan、Path、Validation、状态回写和 CP4/CP5 的普通结论统一追加到 `gates.md`，引用对应 analysis/Plan/执行契约/operation/execution/validation ID。复杂 findings、显式 review 或正式审批仍生成 `reviews/*.md`。
+Startup、pre-edit、Change Plan、Path、Validation、状态回写和 CP4/CP5 的结论仅在输入或裁决变化时追加到 `gates.md`，引用对应 analysis/Plan/执行契约/operation/execution/validation ID。复杂 findings、显式 review 或正式审批仍生成 `reviews/*.md`。
 
-新账本通过 coder_state.py transition 串行写入 Gate 与状态投影；它使用单文件替换和中断恢复 journal，不能声称跨文件天然原子。回读一致后更新 handoff/context/task-state。旧账本按兼容路径核对并更新；每轮结束仍回写活动契约、执行和验证事实。
+新账本用 coder_state.py transition 串行更新状态投影，旧账本走兼容审计。只在执行边界、证据变化、阻塞或交接时更新受影响的正文，按 recovery-layout 引用。读回、对账和更新引用不再触发回写。
 
 声明完成前必须确认新鲜验证、实际 diff review、blocker 为零、执行契约/Plan/实际 diff 一致、注释审计完成、CP5 通过、恢复产物可继续；需求整体完成时更新 `requirement-delivery-summary.md`。当前单元验收不等于目标整体完成；STAGED_CHECK 的下一单元启动另行消费人工确认，GOAL_RESULT 继续完成剩余授权单元。
 
