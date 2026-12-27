@@ -10,6 +10,9 @@
 4. 操作、执行总结、验证、偏差继续按领域分文件，不写入通用 `evidence.md`。
 5. 空 review、空 deviation、空目录和没有实际内容的占位产物不创建。
 6. 聊天、IDE TODO 和 harness plan 不是恢复状态源。
+7. 新建项目目录和带日期的产物文件名以 `YYYYMMDD-` 开头。日期在末尾或类型前缀之后的新名称无效。固定账本文件名不含日期；已有目录不因日期位置改名。
+
+STANDARD / CONTROLLED 维护六份状态/恢复正文时读取 `recovery-layout.md`：当前摘要覆盖更新、历史单处留存、职责通过引用分工，不把每轮流水复制到六份文件。创建/修复送审证据时按 `delivery-evidence.md` 消费实际运行路径与场景，不以产物数量代替闭合。
 
 ## 保留的开发流程产物
 
@@ -18,6 +21,8 @@
 ```text
 .coder/<development_project_id>/light-task.md
 ```
+
+LIGHT 的输入、分析/方案、执行范围、状态、review、新鲜验证和最终结果都在该文件的独立小节中；不要求三文件 epoch、独立 MR/validation/需求摘要或 CP5。执行细则见 `skills/superCoder-execution/references/light-execution.md`。
 
 ### STANDARD / CONTROLLED
 
@@ -36,12 +41,14 @@
   records/<mr-id>-execution-record.md
   validation/<task-or-mr-id>-validation.md
   deviations/<deviation-id>.md                 # 仅发生真实偏差时
-  reviews/<review-id>.md                       # 仅正式/显式或复杂 findings
+  reviews/<review-id>.md                       # 含目标交付前正式 Vibe Coding 报告
   decisions/<decision-id>.md                   # 仅真实人工 Decision
   requirement-delivery-summary.md              # 需求整体完成时
 ```
 
 分析、计划、执行契约、当前任务、进度、恢复、执行记录、操作账本、验证和需求落地摘要属于开发流程的可审计边界，不能因为内容可引用就取消。执行契约通常为独立 MR；唯一例外是满足下述条件的单 BUG MR，可由 Plan 直接承担执行契约，避免等价正文重复。
+
+Plan 保留受影响系统的整体架构、模块职责、变更关系、数据/API 骨架和公共契约；MR 保留自身详细设计。设计职责见 `skills/superCoder-planning/references/solution-design.md`，Plan 结构见 `../../assets/templates/implementation-plan.md`。不额外强制 architecture.md / ADD / LLD / DBD，也不把完整局部设计复制到 Plan。
 
 ## 单 BUG MR 的 Plan 内联例外
 
@@ -90,15 +97,18 @@
 `coder-current-task.md`、`project-progress.md` 和 `gates.md` 的 `stage_epoch` 必须一致。阶段转换按固定顺序执行：
 
 1. 在 `gates.md` 追加阶段转换 Gate 记录并分配新 epoch；
-2. 原子更新 `coder-current-task.md` 与 `project-progress.md`；
+2. 按 state-automation.md 使用单文件替换和可恢复 journal 更新 current-task/progress，三文件不是天然原子事务；
 3. 回读三文件确认 epoch、阶段、活动 MR 与允许动作一致；
 4. 更新 handoff/context/task-state 的恢复摘要，但这些摘要不参与 epoch 仲裁。
 
 不一致返回 `STATUS_CONSISTENCY_FAIL`，只能修复状态，不得修改产品代码或启动下一 MR。
 
+新任务的机器块由 coder_state.py 同步，gates 是权威，其他两份是生成投影。中断时先 recover；旧账本按兼容审计路径处理，不自动覆盖。LIGHT 的一致性只检查本文件。
+
 ## Review、偏差与兼容
 
 - 普通 Checkpoint 结论写入 `gates.md`，不创建 `reviews/cp*-pass.md`。
 - 复杂 findings、显式 superCoder review、角色分离或正式发布裁决保留独立 `reviews/*.md`，并由 `gates.md` 引用。
+- 需求整体交付前的 Vibe Coding review 是正式审查，STANDARD / CONTROLLED 必须落盘有实际内容的报告，即使无 findings；LIGHT 在 light-task.md 独立小节记录。规则见 `skills/superCoder-review/references/vibe-coding-review.md`，模板见 `../../assets/templates/delivery-review.md`，不受“普通 CP PASS 不建文件”裁剪。
 - 只有发生实际计划、范围或验证偏差时创建 `deviations/*.md`。
 - 既有 `checkpoint-status.md` 可继续只读；下一次状态推进前把当前结论和历史引用迁入 `gates.md`，保留旧文件作为历史证据并停止双写。其他开发流程产物不是 legacy，不迁移到 `delivery.md` / `evidence.md`。
